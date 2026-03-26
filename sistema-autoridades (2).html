@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Autoridades</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --navy-mid: #1a3260;
+    --navy-light: #253d72;
+    --gold: #c9a84c;
+    --gold-light: #e8cc8a;
+    --gold-pale: #f7f0dc;
+    --cream: #faf8f3;
+    --white: #ffffff;
+    --text-dark: #0f1f3d;
+    --text-mid: #3a4a6b;
+    --text-muted: #7a8aaa;
+    --border: #e2d9c5;
+    --border-light: #ede8de;
+    --success: #2d6a4f;
+    --success-bg: #d8f3dc;
+    --danger: #922b21;
+    --danger-bg: #fadbd8;
+    --warning: #7d6608;
+    --warning-bg: #fef9e7;
+    --shadow-sm: 0 2px 8px rgba(15,31,61,0.08);
+    --shadow-md: 0 4px 16px rgba(15,31,61,0.12);
+    --shadow-lg: 0 8px 32px rgba(15,31,61,0.16);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    padding: 0;
+    border-bottom: 3px solid var(--gold);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+  }
+  .header-brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .header-icon {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--white);
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  .header-title span {
+    color: var(--gold-light);
+    font-size: 0.75rem;
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+  .header-nav {
+    display: flex; gap: 4px;
+  }
+  .nav-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.65);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.08); color: white; }
+  .nav-btn.active { background: var(--gold); color: var(--navy); font-weight: 500; }
+
+  /* LAYOUT */
+  .main {
+    max-width: 1700px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+  }
+
+  /* SETUP PANEL */
+  .setup-panel {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .setup-panel.connected { background: #0d2b1f; border: 1px solid #2d6a4f; }
+  .setup-text { color: rgba(255,255,255,0.9); font-size: 0.9rem; }
+  .setup-text strong { color: var(--gold-light); display: block; font-size: 1rem; margin-bottom: 4px; }
+  .setup-input-row { display: flex; gap: 8px; flex: 1; max-width: 600px; }
+  .setup-input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+  }
+  .setup-input::placeholder { color: rgba(255,255,255,0.35); }
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.1); }
+  .btn-primary { background: var(--navy); color: white; }
+  .btn-primary:hover { background: var(--navy-mid); }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-sm { padding: 5px 8px; font-size: 0.75rem; }
+  .btn-success { background: var(--success); color: white; }
+
+  /* PAGE SECTIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--navy);
+    line-height: 1;
+  }
+  .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+  /* TOOLBAR */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .toolbar-left { display: flex; gap: 8px; flex-wrap: wrap; }
+  .search-input {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    width: 280px;
+    color: var(--text-dark);
+  }
+  .search-input:focus { outline: none; border-color: var(--gold); }
+  .filter-select {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text-dark);
+    cursor: pointer;
+  }
+  .filter-select:focus { outline: none; border-color: var(--gold); }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    overflow-x: auto;
+    width: 100%;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead tr {
+    background: var(--navy);
+  }
+  thead th {
+    padding: 10px 10px;
+    text-align: left;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  thead th:first-child { border-radius: 11px 0 0 0; }
+  thead th:last-child { border-radius: 0 11px 0 0; }
+  tbody tr {
+    border-bottom: 1px solid var(--border-light);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: var(--gold-pale); }
+  tbody tr:last-child { border-bottom: none; }
+  td {
+    padding: 10px 10px;
+    color: var(--text-dark);
+    vertical-align: middle;
+    font-size: 0.83rem;
+  }
+  td.muted { color: var(--text-muted); font-size: 0.82rem; }
+  .person-cell { display: flex; flex-direction: column; }
+  .person-name { font-weight: 500; color: var(--navy); font-size: 0.83rem; }
+  .person-dni { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-cd { background: #dbeafe; color: #1e3a8a; }
+  .badge-di { background: #ede9fe; color: #4c1d95; }
+  .badge-dg { background: #fce7f3; color: #831843; }
+  .badge-dn { background: #d1fae5; color: #064e3b; }
+  .badge-exc { background: var(--warning-bg); color: var(--warning); }
+  .badge-venc { background: var(--danger-bg); color: var(--danger); }
+  .badge-ok { background: var(--success-bg); color: var(--success); }
+  .badge-prox { background: #fff3cd; color: #664d03; }
+
+  .actions-cell { display: flex; gap: 4px; align-items: center; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,31,61,0.55);
+    z-index: 1000;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 780px;
+    box-shadow: var(--shadow-lg);
+    border-top: 4px solid var(--gold);
+    margin: auto;
+  }
+  .modal-header {
+    padding: 1.5rem 2rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--navy);
+  }
+  .modal-subtitle { font-size: 0.83rem; color: var(--text-muted); margin-top: 4px; }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--border); color: var(--text-dark); }
+  .modal-body { padding: 1.5rem 2rem; }
+  .modal-footer {
+    padding: 1rem 2rem 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* FORM */
+  .form-section {
+    margin-bottom: 1.5rem;
+  }
+  .form-section-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+  .form-full { grid-column: 1 / -1; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    letter-spacing: 0.02em;
+  }
+  .form-label .req { color: var(--gold); margin-left: 2px; }
+  .form-input, .form-select, .form-textarea {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    color: var(--text-dark);
+    background: var(--white);
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+  }
+  .form-textarea { resize: vertical; min-height: 72px; }
+  .checkbox-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .checkbox-row input { cursor: pointer; accent-color: var(--gold); }
+  .checkbox-row label { cursor: pointer; font-size: 0.875rem; color: var(--text-mid); }
+
+  /* HISTORIAL */
+  .hist-timeline {
+    position: relative;
+    padding-left: 24px;
+  }
+  .hist-timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: var(--border);
+  }
+  .hist-item {
+    position: relative;
+    margin-bottom: 1.25rem;
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+  }
+  .hist-item::before {
+    content: '';
+    position: absolute;
+    left: -20px; top: 16px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--white);
+  }
+  .hist-item.current { border-color: var(--gold); background: var(--gold-pale); }
+  .hist-item.current::before { background: var(--navy); }
+  .hist-cargo { font-weight: 500; color: var(--navy); font-size: 0.9rem; }
+  .hist-res { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+  .hist-periodo { font-size: 0.82rem; color: var(--text-mid); margin-top: 3px; }
+  .hist-tag {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 0.7rem;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* INFORMES */
+  .report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .report-card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+  .report-card:hover {
+    border-color: var(--gold);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .report-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 1rem;
+  }
+  .report-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .report-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+
+  /* INFORME RESULTADO */
+  .report-result {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .report-result-header {
+    background: var(--navy);
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .report-result-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: white;
+  }
+  .report-result-sub { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+  .empty-title { font-size: 1.1rem; font-weight: 500; color: var(--text-mid); margin-bottom: 8px; }
+  .empty-text { font-size: 0.875rem; }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert-info { background: #dbeafe; color: #1e3a8a; border: 1px solid #bfdbfe; }
+  .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #a7f3d0; }
+  .alert-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid #fde68a; }
+  .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+  
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--navy);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    border-left: 4px solid var(--gold);
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* SORTABLE HEADERS */
+  .sort-th {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .sort-th:hover { background: rgba(255,255,255,0.08); }
+  .sort-icon {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 0.7rem;
+    opacity: 0.45;
+    transition: opacity 0.15s;
+  }
+  .sort-th.asc  .sort-icon,
+  .sort-th.desc .sort-icon { opacity: 1; }
+
+  /* COLUMN FILTER BUTTON & DROPDOWN */
+  .th-inner { display: flex; align-items: center; gap: 4px; }
+  .col-filter-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 20px; height: 20px; border-radius: 4px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.7);
+    font-size: 0.68rem; cursor: pointer;
+    flex-shrink: 0; transition: all 0.15s;
+    padding: 0; line-height: 1;
+  }
+  .col-filter-btn:hover { background: rgba(255,255,255,0.25); color: white; }
+  .col-filter-btn.active { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+  .col-filter-wrap { position: relative; display: inline-block; }
+  .col-dropdown {
+    position: fixed;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-lg);
+    z-index: 500;
+    min-width: 220px;
+    max-width: 320px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .col-dropdown.open { display: flex; }
+  .col-dd-search {
+    padding: 8px 10px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    color: var(--text-dark);
+    outline: none;
+    background: var(--cream);
+  }
+  .col-dd-list {
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+  .col-dd-item {
+    padding: 7px 14px;
+    font-size: 0.83rem;
+    color: var(--text-dark);
+    cursor: pointer;
+    transition: background 0.12s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .col-dd-item:hover { background: var(--gold-pale); }
+  .col-dd-item.selected { background: var(--gold-pale); font-weight: 500; color: var(--navy); }
+  .col-dd-item.selected::after { content: "✓"; margin-left: auto; color: var(--gold); font-size: 0.8rem; }
+  .col-dd-clear {
+    padding: 7px 14px;
+    font-size: 0.8rem;
+    color: var(--danger);
+    cursor: pointer;
+    border-top: 1px solid var(--border);
+    background: transparent;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .col-dd-clear:hover { background: var(--danger-bg); }
+  .col-dd-empty { padding: 12px 14px; font-size: 0.82rem; color: var(--text-muted); text-align: center; }
+
+  /* CONFIRM MODAL */
+  .confirm-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,31,61,0.55);
+    z-index: 2000;
+    display: none; align-items: center; justify-content: center;
+  }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    background: var(--white);
+    border-radius: 14px;
+    border-top: 4px solid var(--danger);
+    padding: 2rem;
+    max-width: 420px; width: 90%;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+  }
+  .confirm-icon { font-size: 2.2rem; margin-bottom: 0.75rem; }
+  .confirm-title { font-family: 'Playfair Display',serif; font-size: 1.15rem; color: var(--navy); margin-bottom: 0.5rem; }
+  .confirm-msg { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem; }
+  .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+
+  /* PRINT */
+  @media print {
+    .header, .setup-panel, .toolbar, .actions-cell, .nav-btn { display: none !important; }
+    body { background: white; }
+    .table-wrap { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-icon">🏛️</div>
+      <div class="header-title">
+        Sistema de Autoridades
+        <span>Gestión de Designaciones</span>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button class="nav-btn active" onclick="showPage('listado')">📋 Listado</button>
+      <button class="nav-btn" onclick="showPage('informes')">📊 Informes</button>
+      <button class="nav-btn" onclick="showPage('vacantes')">🪑 Cargos Vacantes</button>
+      <button class="nav-btn" onclick="showPage('bajas')" id="navBajas">📁 Bajas</button>
+      <button class="nav-btn" onclick="showPage('configuracion')">⚙️ Configuración</button>
+    </nav>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SETUP PANEL -->
+  <div class="setup-panel" id="setupPanel">
+    <div class="setup-text">
+      <strong>🔗 Conectar con Google Sheets</strong>
+      Pegá la URL de tu planilla de Google Sheets para sincronizar datos en tiempo real con tu equipo.
+    </div>
+    <div class="setup-input-row">
+      <input class="setup-input" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/..." />
+      <button class="btn btn-gold" onclick="connectSheet()">Conectar</button>
+      <button class="btn btn-outline" onclick="useDemoData()">Demo</button>
+    </div>
+  </div>
+
+  <!-- LISTADO PAGE -->
+  <div class="page active" id="page-listado">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input class="search-input" id="searchInput" placeholder="🔍  Buscar por nombre, DNI o cargo..." oninput="renderTable()">
+        <select class="filter-select" id="filterCargo" onchange="renderTable()">
+          <option value="">Todos los cargos</option>
+          <option value="Coordinador">Coordinador</option>
+          <option value="Director">Director</option>
+          <option value="Director General">Director General</option>
+          <option value="Director Nacional">Director Nacional</option>
+        </select>
+        <select class="filter-select" id="filterEstado" onchange="renderTable()">
+          <option value="">Todos los estados</option>
+          <option value="vigente">Vigente</option>
+          <option value="vencido">Vencido</option>
+          <option value="proximo">Por vencer (30 días)</option>
+          <option value="excepcion">Por excepción</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" onclick="openModal()">＋ Nueva Autoridad</button>
+    </div>
+    <div class="table-wrap">
+      <table id="mainTable">
+        <thead>
+          <tr>
+            <th class="sort-th" id="th-nombre">
+              <div class="th-inner">
+                <span onclick="sortTable('nombre')">Autoridad <span class="sort-icon">↕</span></span>
+                <div class="col-filter-wrap"><button class="col-filter-btn" id="cfb-nombre" onclick="toggleColFilter(event,'nombre')">▾</button></div>
+              </div>
+            </th>
+            <th class="sort-th" id="th-cargo">
+              <div class="th-inner">
+                <span onclick="sortTable('cargo')">Cargo <span class="sort-icon">↕</span></span>
+                <div class="col-filter-wrap"><button class="col-filter-btn" id="cfb-cargo" onclick="toggleColFilter(event,'cargo')">▾</button></div>
+              </div>
+            </th>
+            <th class="sort-th" id="th-nivel">
+              <div class="th-inner">
+                <span onclick="sortTable('nivel')">Nivel – Grado <span class="sort-icon">↕</span></span>
+                <div class="col-filter-wrap"><button class="col-filter-btn" id="cfb-nivel" onclick="toggleColFilter(event,'nivel')">▾</button></div>
+              </div>
+            </th>
+            <th class="sort-th" id="th-funcion">
+              <div class="th-inner">
+                <span onclick="sortTable('funcion')">Función Ejecutiva <span class="sort-icon">↕</span></span>
+                <div class="col-filter-wrap"><button class="col-filter-btn" id="cfb-funcion" onclick="toggleColFilter(event,'funcion')">▾</button></div>
+              </div>
+            </th>
+            <th class="sort-th" id="th-resolucion">
+              <div class="th-inner">
+                <span onclick="sortTable('resolucion')">Resolución Vigente <span class="sort-icon">↕</span></span>
+                <div class="col-filter-wrap"><button class="col-filter-btn" id="cfb-resolucion" onclick="toggleColFilter(event,'resolucion')">▾</button></div>
+              </div>
+            </th>
+            <th class="sort-th" id="th-fecha_inicio">
+              <div class="th-inner">
+                <span onclick="sortTable('fecha_inicio')">Fecha Inicio <span class="sort-icon">↕</span></span>
+                <div class="col-filter-wrap"><button class="col-filter-btn" id="cfb-fecha_inicio" onclick="toggleColFilter(event,'fecha_inicio')">▾</button></div>
+              </div>
+            </th>
+            <th class="sort-th" id="th-fecha_fin">
+              <div class="th-inner">
+                <span onclick="sortTable('fecha_fin')">Fecha Fin <span class="sort-icon">↕</span></span>
+                <div class="col-filter-wrap"><button class="col-filter-btn" id="cfb-fecha_fin" onclick="toggleColFilter(event,'fecha_fin')">▾</button></div>
+              </div>
+            </th>
+            <th class="sort-th" id="th-estado">
+              <div class="th-inner">
+                <span onclick="sortTable('estado')">Estado <span class="sort-icon">↕</span></span>
+                <div class="col-filter-wrap"><button class="col-filter-btn" id="cfb-estado" onclick="toggleColFilter(event,'estado')">▾</button></div>
+              </div>
+            </th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <!-- Floating column filter dropdown (shared, repositioned by JS) -->
+        <div class="col-dropdown" id="colDropdown">
+          <input class="col-dd-search" id="colDdSearch" placeholder="Buscar..." oninput="filterColDdItems()">
+          <div class="col-dd-list" id="colDdList"></div>
+          <button class="col-dd-clear" onclick="clearColFilter()">✕ Quitar filtro de esta columna</button>
+        </div>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div id="emptyState" class="empty-state" style="display:none">
+      <div class="empty-icon">🏛️</div>
+      <div class="empty-title">No hay autoridades cargadas</div>
+      <div class="empty-text">Hacé clic en "Nueva Autoridad" para comenzar, o conectá tu planilla de Google Sheets.</div>
+    </div>
+  </div>
+
+  <!-- INFORMES PAGE -->
+  <div class="page" id="page-informes">
+
+    <!-- CONSULTA PERSONALIZADA -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.75rem 2rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm)">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:1.25rem">
+        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--navy)">🔍 Consulta Personalizada</div>
+        <span style="font-size:0.78rem;color:var(--text-muted);background:var(--cream);border:1px solid var(--border);border-radius:100px;padding:2px 10px">Combiná cualquier filtro</span>
+      </div>
+
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:0.6rem">Datos personales</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0.85rem;margin-bottom:1.1rem">
+        <div class="form-group">
+          <label class="form-label">Nombre / Apellido</label>
+          <select class="form-select" id="q_nombre"><option value="">Todos</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">DNI</label>
+          <select class="form-select" id="q_dni"><option value="">Todos</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Titulación</label>
+          <select class="form-select" id="q_titulacion"><option value="">Todas</option></select>
+        </div>
+      </div>
+
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:0.6rem">Cargo y designación</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0.85rem;margin-bottom:1.1rem">
+        <div class="form-group">
+          <label class="form-label">Tipo de Cargo</label>
+          <select class="form-select" id="q_tipo">
+            <option value="">Todos</option>
+            <option value="Coordinador">Coordinador</option>
+            <option value="Director">Director</option>
+            <option value="Director General">Director General</option>
+            <option value="Director Nacional">Director Nacional</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Denominación del Cargo</label>
+          <select class="form-select" id="q_cargo"><option value="">Todos</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nivel – Grado</label>
+          <select class="form-select" id="q_nivel"><option value="">Todos</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Función Ejecutiva</label>
+          <select class="form-select" id="q_funcion"><option value="">Todas</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Excepción</label>
+          <select class="form-select" id="q_excepcion">
+            <option value="">Todas</option>
+            <option value="si">Solo por excepción</option>
+            <option value="no">Sin excepción</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:0.6rem">Resoluciones</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0.85rem;margin-bottom:1.1rem">
+        <div class="form-group">
+          <label class="form-label">Resolución de Inicio</label>
+          <select class="form-select" id="q_res_inicio"><option value="">Todas</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Resolución Prórroga</label>
+          <select class="form-select" id="q_res_prorroga"><option value="">Todas</option></select>
+        </div>
+      </div>
+
+      <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:0.6rem">Período y estado</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0.85rem;margin-bottom:1.25rem">
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="q_estado">
+            <option value="">Todos</option>
+            <option value="vigente">Vigente</option>
+            <option value="vencido">Vencido</option>
+            <option value="proximo">Por vencer (30 días)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vence en el año</label>
+          <select class="form-select" id="q_anio"><option value="">Cualquier año</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha inicio — desde</label>
+          <input class="form-input" id="q_fi_desde" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha inicio — hasta</label>
+          <input class="form-input" id="q_fi_hasta" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha fin — desde</label>
+          <input class="form-input" id="q_ff_desde" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha fin — hasta</label>
+          <input class="form-input" id="q_ff_hasta" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observaciones contienen</label>
+          <input class="form-input" id="q_obs" placeholder="Buscar en observaciones...">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="runQuery()">▶ Generar Listado</button>
+        <button class="btn btn-outline btn-sm" onclick="clearQuery()">✕ Limpiar todos los filtros</button>
+      </div>
+    </div>
+
+    <!-- INFORMES RÁPIDOS -->
+    <div style="margin-bottom:1.25rem">
+      <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:0.75rem">Informes rápidos</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="quickReport('vigentes')">✅ Vigentes</button>
+        <button class="btn btn-outline btn-sm" onclick="quickReport('vencidos')">⚠️ Vencidos</button>
+        <button class="btn btn-outline btn-sm" onclick="quickReport('proximo30')">📅 Vencen en 30 días</button>
+        <button class="btn btn-outline btn-sm" onclick="quickReport('excepcion')">🔖 Por excepción</button>
+        <button class="btn btn-outline btn-sm" onclick="quickReport('porcargo')">📂 Por tipo de cargo</button>
+        <button class="btn btn-outline btn-sm" onclick="quickReport('historial')">🗓️ Historial completo</button>
+      </div>
+    </div>
+
+    <!-- RESULTADO -->
+    <div id="reportResult" style="display:none">
+      <div class="report-result">
+        <div class="report-result-header">
+          <div>
+            <div class="report-result-title" id="reportTitle"></div>
+            <div class="report-result-sub" id="reportSubtitle"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3)" onclick="exportToExcel()">⬇️ Exportar Excel</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3)" onclick="window.print()">🖨️ Imprimir</button>
+          </div>
+        </div>
+        <div id="reportContent" style="padding:0"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- VACANTES PAGE -->
+  <div class="page" id="page-vacantes">
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input class="search-input" id="vacSearchInput" placeholder="🔍  Buscar cargo..." oninput="renderVacantes()">
+        <select class="filter-select" id="vacFilterEstado" onchange="renderVacantes()">
+          <option value="">Todos</option>
+          <option value="vacante">Vacante</option>
+          <option value="cubierto">Cubierto</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" onclick="openVacanteModal()">＋ Nuevo Cargo</button>
+    </div>
+
+    <!-- Stats vacantes -->
+    <div class="stats-grid" id="vacStatsGrid" style="margin-bottom:1.5rem"></div>
+
+    <div class="table-wrap" id="vacTableWrap">
+      <table id="vacTable">
+        <thead>
+          <tr>
+            <th class="sort-th" id="vth-cargo" onclick="sortVacantes('cargo')">Denominación del Cargo <span class="sort-icon">↕</span></th>
+            <th class="sort-th" id="vth-tipo" onclick="sortVacantes('tipo')">Tipo <span class="sort-icon">↕</span></th>
+            <th class="sort-th" id="vth-nivel" onclick="sortVacantes('nivel')">Nivel – Grado <span class="sort-icon">↕</span></th>
+            <th class="sort-th" id="vth-funcion" onclick="sortVacantes('funcion')">Función Ejecutiva <span class="sort-icon">↕</span></th>
+            <th class="sort-th" id="vth-estado" onclick="sortVacantes('estado')">Estado <span class="sort-icon">↕</span></th>
+            <th>Observaciones</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="vacTableBody"></tbody>
+      </table>
+    </div>
+    <div id="vacEmptyState" class="empty-state" style="display:none">
+      <div class="empty-icon">🪑</div>
+      <div class="empty-title">No hay cargos cargados</div>
+      <div class="empty-text">Hacé clic en "Nuevo Cargo" para comenzar a cargar el listado de cargos.</div>
+    </div>
+
+  </div>
+
+  <!-- BAJAS PAGE -->
+  <div class="page" id="page-bajas">
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <input class="search-input" id="bajasSearchInput" placeholder="🔍  Buscar por nombre, DNI o cargo..." oninput="renderBajas()">
+        <select class="filter-select" id="bajasFilterTipo" onchange="renderBajas()">
+          <option value="">Todos los cargos</option>
+          <option value="Coordinador">Coordinador</option>
+          <option value="Director">Director</option>
+          <option value="Director General">Director General</option>
+          <option value="Director Nacional">Director Nacional</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="bajasStatsGrid" style="margin-bottom:1.5rem"></div>
+
+    <div class="table-wrap" id="bajasTableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Autoridad</th>
+            <th>Último Cargo</th>
+            <th>Nivel – Grado</th>
+            <th>Función Ejecutiva</th>
+            <th>Última Resolución</th>
+            <th>Período Final</th>
+            <th>Fecha de Baja</th>
+            <th>Resolución de Baja</th>
+            <th>Obs. de Baja</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="bajasTableBody"></tbody>
+      </table>
+    </div>
+    <div id="bajasEmptyState" class="empty-state" style="display:none">
+      <div class="empty-icon">📁</div>
+      <div class="empty-title">No hay registros de bajas</div>
+      <div class="empty-text">Cuando eliminés una autoridad del listado, su registro completo aparecerá aquí.</div>
+    </div>
+
+  </div>
+
+  <!-- CONFIGURACION PAGE -->
+  <div class="page" id="page-configuracion">
+    <div style="max-width:680px">
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:2rem;margin-bottom:1.5rem;box-shadow:var(--shadow-sm)">
+        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--navy);margin-bottom:1rem">🔗 Integración con Google Sheets</div>
+        <div class="alert alert-info">
+          <span>ℹ️</span>
+          <span>Para habilitar la sincronización en tiempo real con Google Sheets, seguí los pasos indicados abajo. Esto permite que varias personas trabajen simultáneamente sobre los mismos datos.</span>
+        </div>
+        <ol style="font-size:0.875rem;color:var(--text-mid);line-height:2.2;padding-left:1.2rem">
+          <li>Abrí <a href="https://sheets.google.com" target="_blank" style="color:var(--navy)">Google Sheets</a> y creá una planilla nueva</li>
+          <li>Renombrá la primera hoja (pestaña inferior) como <strong>Autoridades</strong> (exactamente así)</li>
+          <li>Andá a <strong>Extensiones → Apps Script</strong></li>
+          <li>Borrá todo el código que haya y pegá el código de abajo</li>
+          <li>Hacé clic en <strong>Guardar</strong> (ícono del disquete)</li>
+          <li>Hacé clic en <strong>Implementar → Nueva implementación</strong></li>
+          <li>Tipo: <strong>Aplicación web</strong> · Ejecutar como: <strong>Yo</strong> · Acceso: <strong>Cualquier persona</strong></li>
+          <li>Hacé clic en <strong>Implementar</strong> y autorizá los permisos que pide Google</li>
+          <li>Copiá la <strong>URL de la aplicación web</strong> que aparece (empieza con <code>https://script.google.com/macros/s/...</code>)</li>
+          <li>Pegala en el panel de conexión del sistema y hacé clic en <strong>Conectar</strong></li>
+        </ol>
+        <div class="alert alert-warning" style="margin-top:1rem">
+          <span>⚠️</span>
+          <span>Importante: en el paso 8, Google va a pedir que autoricés permisos. Hacé clic en "Permitir". Es necesario para que el script pueda leer y escribir en tu planilla.</span>
+        </div>
+        <div style="background:#f8f7f4;border:1px solid var(--border);border-radius:8px;padding:1rem;margin-top:1rem">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em">Código para Apps Script de Google</div>
+          <pre style="font-size:0.75rem;color:var(--text-mid);overflow-x:auto;line-height:1.6;white-space:pre-wrap" id="appsScriptCode"></pre>
+        </div>
+      </div>
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:2rem;box-shadow:var(--shadow-sm)">
+        <div style="font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--navy);margin-bottom:1rem">💾 Datos Locales</div>
+        <p style="font-size:0.875rem;color:var(--text-muted);margin-bottom:1rem">Si no usás Google Sheets, los datos se guardan localmente en este navegador. Podés exportarlos como respaldo.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="exportData()">⬇️ Exportar JSON</button>
+          <button class="btn btn-outline btn-sm" onclick="importData()">⬆️ Importar JSON</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MODAL NUEVA/EDITAR AUTORIDAD -->
+<div class="modal-overlay" id="mainModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">Nueva Autoridad</div>
+        <div class="modal-subtitle">Completá los datos de la designación actual</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">Datos Personales</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Apellido y Nombre <span class="req">*</span></label>
+            <input class="form-input" id="f_nombre" placeholder="García, Juan Carlos">
+          </div>
+          <div class="form-group">
+            <label class="form-label">DNI <span class="req">*</span></label>
+            <input class="form-input" id="f_dni" placeholder="20123456" type="text">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Titulación</label>
+            <input class="form-input" id="f_titulacion" placeholder="Lic. en Administración">
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Designación Actual</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Denominación del Cargo <span class="req">*</span></label>
+            <input class="form-input" id="f_cargo" placeholder="Director de Planificación">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo de Cargo</label>
+            <select class="form-select" id="f_tipo">
+              <option value="Coordinador">Coordinador</option>
+              <option value="Director">Director</option>
+              <option value="Director General">Director General</option>
+              <option value="Director Nacional">Director Nacional</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nivel – Grado</label>
+            <input class="form-input" id="f_nivel" placeholder="A – Grado 9">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Función Ejecutiva</label>
+            <input class="form-input" id="f_funcion" placeholder="FE-I">
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Resolución Vigente</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Resolución de Inicio <span class="req">*</span></label>
+            <input class="form-input" id="f_res_inicio" placeholder="Res. 123/2024">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Resolución Prórroga</label>
+            <input class="form-input" id="f_res_prorroga" placeholder="Res. 456/2025">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha de Inicio</label>
+            <input class="form-input" id="f_fecha_inicio" type="date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha de Fin</label>
+            <input class="form-input" id="f_fecha_fin" type="date">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:1rem">
+          <div class="checkbox-row">
+            <input type="checkbox" id="f_excepcion">
+            <label for="f_excepcion">Designación por Excepción</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Observaciones</div>
+        <div class="form-group">
+          <textarea class="form-textarea" id="f_observaciones" placeholder="Notas adicionales sobre la designación..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveRecord()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL HISTORIAL -->
+<div class="modal-overlay" id="histModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="histModalTitle">Historial de Designaciones</div>
+        <div class="modal-subtitle" id="histModalSub"></div>
+      </div>
+      <button class="modal-close" onclick="closeHistModal()">×</button>
+    </div>
+    <div class="modal-body" id="histModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-gold" onclick="closeHistModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NUEVA PRÓRROGA -->
+<div class="modal-overlay" id="prorrogaModal">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">🔄 Nueva Prórroga / Renovación</div>
+        <div class="modal-subtitle" id="prorrogaModalSub"></div>
+      </div>
+      <button class="modal-close" onclick="closeProrrogaModal()">×</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Tipo de operación -->
+      <div style="display:flex;gap:0;margin-bottom:1.25rem;border:1px solid var(--border);border-radius:10px;overflow:hidden">
+        <button id="ptab-prorroga" onclick="setProrrogaTipo('prorroga')"
+          style="flex:1;padding:10px;border:none;font-family:'DM Sans',sans-serif;font-size:0.875rem;font-weight:500;cursor:pointer;background:var(--navy);color:white;transition:all 0.2s">
+          🔄 Prórroga del mismo cargo
+        </button>
+        <button id="ptab-nueva" onclick="setProrrogaTipo('nueva')"
+          style="flex:1;padding:10px;border:none;border-left:1px solid var(--border);font-family:'DM Sans',sans-serif;font-size:0.875rem;font-weight:500;cursor:pointer;background:var(--white);color:var(--text-muted);transition:all 0.2s">
+          📋 Nueva designación (otro cargo)
+        </button>
+      </div>
+
+      <!-- Alerta dinámica -->
+      <div id="p_alert" class="alert alert-info" style="margin-bottom:1.25rem">
+        <span>ℹ️</span>
+        <span id="p_alert_text">La designación actual quedará archivada. En una prórroga, la Resolución Prórroga es obligatoria.</span>
+      </div>
+
+      <!-- Resumen designación actual -->
+      <div id="prorrogaResumenActual" style="background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.5rem">
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);margin-bottom:8px">Designación que se archivará</div>
+        <div id="prorrogaResumenContenido"></div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title" id="p_section_cargo_title">Cargo (se mantiene igual en prórroga)</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Denominación del Cargo <span class="req">*</span></label>
+            <input class="form-input" id="p_cargo" placeholder="Puede cambiar o mantenerse igual">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo de Cargo</label>
+            <select class="form-select" id="p_tipo">
+              <option value="Coordinador">Coordinador</option>
+              <option value="Director">Director</option>
+              <option value="Director General">Director General</option>
+              <option value="Director Nacional">Director Nacional</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nivel – Grado</label>
+            <input class="form-input" id="p_nivel">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Función Ejecutiva</label>
+            <input class="form-input" id="p_funcion">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Resolución y Período</div>
+        <div class="form-grid">
+          <div class="form-group" id="p_group_res_inicio">
+            <label class="form-label" id="p_label_res_inicio">Resolución de Inicio</label>
+            <input class="form-input" id="p_res_inicio" placeholder="Res. 123/2025">
+          </div>
+          <div class="form-group" id="p_group_res_prorroga">
+            <label class="form-label" id="p_label_res_prorroga">Resolución Prórroga <span class="req" id="p_req_prorroga">*</span></label>
+            <input class="form-input" id="p_res_prorroga" placeholder="Res. 456/2025">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nueva Fecha de Inicio <span class="req">*</span></label>
+            <input class="form-input" id="p_fecha_inicio" type="date">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nueva Fecha de Fin <span class="req">*</span></label>
+            <input class="form-input" id="p_fecha_fin" type="date">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:1rem">
+          <div class="checkbox-row">
+            <input type="checkbox" id="p_excepcion">
+            <label for="p_excepcion">Designación por Excepción</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Observaciones</div>
+        <div class="form-group">
+          <textarea class="form-textarea" id="p_observaciones" placeholder="Notas sobre esta renovación..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeProrrogaModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveProrroga()">✅ Confirmar Prórroga</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CARGO VACANTE -->
+<div class="modal-overlay" id="vacanteModal">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="vacanteModalTitle">Nuevo Cargo</div>
+        <div class="modal-subtitle">Completá los datos del cargo</div>
+      </div>
+      <button class="modal-close" onclick="closeVacanteModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-section">
+        <div class="form-section-title">Datos del Cargo</div>
+        <div class="form-grid">
+          <div class="form-group form-full">
+            <label class="form-label">Denominación del Cargo <span class="req">*</span></label>
+            <input class="form-input" id="v_cargo" placeholder="Ej: Dirección de Planificación Estratégica">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tipo de Cargo</label>
+            <select class="form-select" id="v_tipo">
+              <option value="Coordinador">Coordinador</option>
+              <option value="Director">Director</option>
+              <option value="Director General">Director General</option>
+              <option value="Director Nacional">Director Nacional</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nivel – Grado</label>
+            <input class="form-input" id="v_nivel" placeholder="Ej: A - Grado 9">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Función Ejecutiva</label>
+            <input class="form-input" id="v_funcion" placeholder="Ej: FE-I">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Estado <span class="req">*</span></label>
+            <select class="form-select" id="v_estado">
+              <option value="vacante">Vacante</option>
+              <option value="cubierto">Cubierto</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Observaciones</div>
+        <div class="form-group">
+          <textarea class="form-textarea" id="v_obs" placeholder="Notas adicionales sobre este cargo..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeVacanteModal()">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveVacante()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL (general) -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">¿Confirmar acción?</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-btns">
+      <button class="btn btn-outline" onclick="closeConfirm(false)">Cancelar</button>
+      <button class="btn" id="confirmOkBtn" onclick="closeConfirm(true)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BAJA -->
+<div class="modal-overlay" id="bajaModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">📁 Dar de Baja</div>
+        <div class="modal-subtitle" id="bajaModalSub"></div>
+      </div>
+      <button class="modal-close" onclick="closeBajaModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-warning" style="margin-bottom:1.25rem">
+        <span>⚠️</span>
+        <span>El registro e historial completo se moverán a la sección <strong>Bajas</strong>. Podés restaurarlo desde allí en cualquier momento.</span>
+      </div>
+      <div class="form-section">
+        <div class="form-section-title">Datos de la Baja</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Fecha de Baja <span class="req">*</span></label>
+            <input class="form-input" id="baja_fecha" type="date">
+          </div>
+          <div class="form-group form-full">
+            <label class="form-label">Acto Administrativo <span class="req">*</span></label>
+            <input class="form-input" id="baja_acto" placeholder="Ej: Res. 789/2025 — Decreto 123/2025">
+          </div>
+          <div class="form-group form-full">
+            <label class="form-label">Observaciones de la Baja</label>
+            <textarea class="form-textarea" id="baja_obs" placeholder="Motivo u observaciones adicionales..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeBajaModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmBaja()">📁 Confirmar Baja</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// DATA LAYER
+// ============================================================
+let db = {
+  autoridades: [],
+  vacantes: [],
+  bajas: [],
+  sheetUrl: null
+};
+
+function loadLocal() {
+  const saved = localStorage.getItem('autoridadesDB');
+  if (saved) {
+    try { db = JSON.parse(saved); } catch(e) {}
+  }
+  if (!db.bajas) db.bajas = [];
+  if (!db.vacantes) db.vacantes = [];
+}
+
+function saveLocal() {
+  localStorage.setItem('autoridadesDB', JSON.stringify(db));
+}
+
+// Save a single record to Google Sheets (non-blocking)
+function sheetSave(action, payload) {
+  if (db.sheetUrl) saveToSheet(action, payload);
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+// ============================================================
+// DEMO DATA
+// ============================================================
+function useDemoData() {
+  const today = new Date();
+  const fmt = d => d.toISOString().split('T')[0];
+  const future30 = new Date(today); future30.setDate(today.getDate()+25);
+  const past = new Date(today); past.setMonth(today.getMonth()-3);
+  const future = new Date(today); future.setFullYear(today.getFullYear()+1);
+
+  db.autoridades = [
+    {
+      id: genId(), nombre: 'Fernández, María Laura', dni: '25678901',
+      cargo: 'Dirección Nacional de Planificación Estratégica', tipo: 'Director Nacional',
+      nivel: 'A - Grado 9', funcion: 'FN-I', res_inicio: 'Res. 012/2022',
+      res_prorroga: 'Res. 345/2024', fecha_inicio: '2022-03-01',
+      fecha_fin: fmt(future), excepcion: false, titulacion: 'Mg. en Políticas Públicas',
+      observaciones: '', historial: [
+        { cargo: 'Dirección Nacional de Planificación', res_inicio: 'Res. 012/2022', res_prorroga: '',
+          fecha_inicio: '2022-03-01', fecha_fin: '2023-12-31', nota: 'Designación original' }
+      ]
+    },
+    {
+      id: genId(), nombre: 'González Ramos, Carlos Javier', dni: '18345678',
+      cargo: 'Dirección General de Administración', tipo: 'Director General',
+      nivel: 'B - Grado 8', funcion: 'FG-II', res_inicio: 'Res. 789/2021',
+      res_prorroga: 'Res. 901/2023', fecha_inicio: '2021-07-15',
+      fecha_fin: fmt(future30), excepcion: false, titulacion: 'Lic. en Economía',
+      observaciones: 'Prórroga en trámite', historial: []
+    },
+    {
+      id: genId(), nombre: 'Rodríguez Vega, Silvia Beatriz', dni: '30123456',
+      cargo: 'Coordinación de Recursos Humanos', tipo: 'Coordinador',
+      nivel: 'C - Grado 7', funcion: 'FE-IV', res_inicio: 'Res. 256/2023',
+      res_prorroga: '', fecha_inicio: '2023-01-10',
+      fecha_fin: fmt(past), excepcion: true, titulacion: 'Lic. en Psicología',
+      observaciones: 'Designada por excepción - pendiente regularización', historial: []
+    },
+    {
+      id: genId(), nombre: 'Martínez Peralta, Diego Ignacio', dni: '22987654',
+      cargo: 'Dirección de Sistemas e Informática', tipo: 'Director',
+      nivel: 'B - Grado 7', funcion: 'FE-I', res_inicio: 'Res. 414/2023',
+      res_prorroga: '', fecha_inicio: '2023-06-01',
+      fecha_fin: fmt(new Date(today.getFullYear()+1, today.getMonth(), today.getDate())),
+      excepcion: false, titulacion: 'Ing. en Sistemas', observaciones: '', historial: []
+    },
+    {
+      id: genId(), nombre: 'López Gutierrez, Ana Paula', dni: '28456123',
+      cargo: 'Dirección de Presupuesto y Finanzas', tipo: 'Director',
+      nivel: 'B - Grado 7', funcion: 'FE-II', res_inicio: 'Res. 078/2024',
+      res_prorroga: '', fecha_inicio: '2024-02-15',
+      fecha_fin: fmt(future), excepcion: false, titulacion: 'Contadora Pública',
+      observaciones: '', historial: []
+    }
+  ];
+  saveLocal();
+  renderAll();
+  toast('✅ Datos de demo cargados correctamente');
+  document.getElementById('setupPanel').classList.add('connected');
+  document.getElementById('setupPanel').innerHTML = `
+    <div class="setup-text"><strong style="color:#5ee0a5">✅ Modo Demo Activo</strong>
+    Los datos se guardan en tu navegador. Conectá Google Sheets para trabajo colaborativo.</div>
+    <button class="btn btn-outline" onclick="document.getElementById('setupPanel').style.display='none'">Ocultar</button>
+  `;
+}
+
+// ============================================================
+// GOOGLE SHEETS CONNECT
+// ============================================================
+// ── GOOGLE SHEETS SYNC (CORS-safe) ──────────────────────────────────────────
+// GET uses JSONP (script tag injection) — avoids CORS preflight
+// POST uses a hidden form submit with no-cors fetch — write-only, fire and forget
+
+function jsonpFetch(url) {
+  return new Promise((resolve, reject) => {
+    const cb = '_cb_' + Date.now();
+    const s = document.createElement('script');
+    const timeout = setTimeout(() => {
+      delete window[cb]; s.remove();
+      reject(new Error('Timeout — verificá que el Apps Script esté publicado con acceso "Cualquier persona"'));
+    }, 12000);
+    window[cb] = data => {
+      clearTimeout(timeout); delete window[cb]; s.remove();
+      resolve(data);
+    };
+    s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
+    s.onerror = () => { clearTimeout(timeout); delete window[cb]; s.remove(); reject(new Error('Error de red')); };
+    document.head.appendChild(s);
+  });
+}
+
+function postToSheet(url, body) {
+  // no-cors POST — write-only (we can't read the response, but the write goes through)
+  return fetch(url, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type': 'text/plain'},
+    body: JSON.stringify(body)
+  }).catch(e => console.warn('Sheet POST error:', e));
+}
+
+async function connectSheet() {
+  const url = document.getElementById('sheetUrlInput').value.trim();
+  if (!url.includes('script.google.com')) {
+    toast('⚠️ Pegá la URL del Apps Script (script.google.com/macros/s/...)'); return;
+  }
+  const btn = document.querySelector('#setupPanel .btn-gold');
+  btn.textContent = 'Conectando...'; btn.disabled = true;
+  try {
+    const json = await jsonpFetch(url + '?action=ping');
+    if (json.ok) {
+      db.sheetUrl = url;
+      saveLocal();
+      await syncFromSheet();
+      setupSyncPanel();
+      toast('✅ Conectado — ' + db.autoridades.length + ' registros cargados desde Google Sheets');
+    } else {
+      throw new Error(json.error || 'Respuesta inválida');
+    }
+  } catch(e) {
+    toast('❌ ' + e.message);
+  } finally {
+    btn.textContent = 'Conectar'; btn.disabled = false;
+  }
+}
+
+function setupSyncPanel() {
+  const panel = document.getElementById('setupPanel');
+  panel.classList.add('connected');
+  panel.innerHTML = `
+    <div class="setup-text">
+      <strong style="color:#5ee0a5">✅ Sincronizado con Google Sheets</strong>
+      Los cambios se guardan automáticamente en la nube. Todos los usuarios ven los mismos datos.
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span id="syncStatus" style="font-size:0.8rem;color:rgba(255,255,255,0.6)">Última sync: ahora</span>
+      <button class="btn btn-outline btn-sm" onclick="syncFromSheet()">🔄 Recargar</button>
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('setupPanel').style.display='none'">Ocultar</button>
+    </div>
+  `;
+}
+
+async function syncFromSheet() {
+  if (!db.sheetUrl) return;
+  try {
+    const json = await jsonpFetch(db.sheetUrl + '?action=getAll');
+    if (json.autoridades) {
+      db.autoridades = json.autoridades;
+      saveLocal();
+      renderAll();
+      const el = document.getElementById('syncStatus');
+      if (el) el.textContent = 'Última sync: ' + new Date().toLocaleTimeString('es-AR');
+    }
+  } catch(e) {
+    console.warn('Sync error:', e);
+    const el = document.getElementById('syncStatus');
+    if (el) el.textContent = 'Error al sincronizar — trabajando offline';
+  }
+}
+
+function saveToSheet(action, payload) {
+  if (!db.sheetUrl) return;
+  postToSheet(db.sheetUrl, {action, payload});
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'vacantes') renderVacantes();
+  if (id === 'bajas') renderBajas();
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function getEstado(a) {
+  if (!a.fecha_fin) return 'sin-fecha';
+  const fin = new Date(a.fecha_fin + 'T00:00:00');
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const diff = (fin - hoy) / (1000*60*60*24);
+  if (diff < 0) return 'vencido';
+  if (diff <= 30) return 'proximo';
+  return 'vigente';
+}
+
+function badgeCargo(tipo) {
+  const map = { 'Coordinador': 'badge-cd', 'Director': 'badge-di', 'Director General': 'badge-dg', 'Director Nacional': 'badge-dn' };
+  return `<span class="badge ${map[tipo]||'badge-di'}">${tipo||'—'}</span>`;
+}
+
+function badgeEstado(a) {
+  const e = getEstado(a);
+  if (a.excepcion && e !== 'vencido') return `<span class="badge badge-exc">Por Excepción</span>`;
+  if (e === 'vencido') return `<span class="badge badge-venc">Vencido</span>`;
+  if (e === 'proximo') return `<span class="badge badge-prox">Vence pronto</span>`;
+  if (e === 'vigente') return `<span class="badge badge-ok">Vigente</span>`;
+  return `<span class="badge" style="background:#f0f0f0;color:#666">Sin fecha</span>`;
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const parts = d.split('-');
+  if (parts.length !== 3) return d;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderAll() {
+  renderStats();
+  renderTable();
+  populateQuerySelects();
+  updateBajasNavBadge();
+}
+
+function renderStats() {
+  const total = db.autoridades.length;
+  const vigentes = db.autoridades.filter(a => getEstado(a) === 'vigente').length;
+  const vencidos = db.autoridades.filter(a => getEstado(a) === 'vencido').length;
+  const proximos = db.autoridades.filter(a => getEstado(a) === 'proximo').length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Autoridades</div><div class="stat-num">${total}</div><div class="stat-sub">en el sistema</div></div>
+    <div class="stat-card"><div class="stat-label">Vigentes</div><div class="stat-num" style="color:var(--success)">${vigentes}</div><div class="stat-sub">designaciones activas</div></div>
+    <div class="stat-card"><div class="stat-label">Por Vencer</div><div class="stat-num" style="color:#854f0b">${proximos}</div><div class="stat-sub">próximos 30 días</div></div>
+    <div class="stat-card"><div class="stat-label">Vencidas</div><div class="stat-num" style="color:var(--danger)">${vencidos}</div><div class="stat-sub">requieren renovación</div></div>
+  `;
+}
+
+// ============================================================
+// COLUMN FILTERS
+// ============================================================
+const colFilters = {};
+let activeColFilter = null;
+
+const colKeys = {
+  nombre:      a => a.nombre || '',
+  cargo:       a => a.cargo || '',
+  nivel:       a => a.nivel || '',
+  funcion:     a => a.funcion || '',
+  resolucion:  a => a.res_prorroga || a.res_inicio || '',
+  fecha_inicio:a => formatDate(a.fecha_inicio),
+  fecha_fin:   a => formatDate(a.fecha_fin),
+  estado:      a => ({vigente:'Vigente',proximo:'Por vencer',vencido:'Vencido','sin-fecha':'Sin fecha'}[getEstado(a)] || ''),
+};
+
+function getColValue(a, col) {
+  return colKeys[col] ? colKeys[col](a) : '';
+}
+
+function toggleColFilter(e, col) {
+  e.stopPropagation();
+  const btn = document.getElementById('cfb-' + col);
+  const dd  = document.getElementById('colDropdown');
+
+  if (activeColFilter === col && dd.classList.contains('open')) {
+    closeColDropdown(); return;
+  }
+  activeColFilter = col;
+  closeColDropdown(false);
+
+  // Build unique sorted values from current unfiltered data (ignoring this col's own filter)
+  const otherFilters = {...colFilters}; delete otherFilters[col];
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const cargoF = document.getElementById('filterCargo').value;
+  const estadoF = document.getElementById('filterEstado').value;
+  const pool = db.autoridades.filter(a => {
+    const ms = !search || a.nombre.toLowerCase().includes(search) || (a.dni||'').includes(search) || (a.cargo||'').toLowerCase().includes(search);
+    const mc = !cargoF || a.tipo === cargoF;
+    const me = !estadoF || (estadoF === 'excepcion' ? a.excepcion : getEstado(a) === estadoF);
+    for (const [c, v] of Object.entries(otherFilters)) { if (v && getColValue(a,c) !== v) return false; }
+    return ms && mc && me;
+  });
+
+  const vals = [...new Set(pool.map(a => getColValue(a, col)).filter(Boolean))].sort((a,b) => {
+    // Sort dates descending for date columns
+    if (col === 'fecha_inicio' || col === 'fecha_fin') {
+      const da = a.split('/').reverse().join('');
+      const db2 = b.split('/').reverse().join('');
+      return db2.localeCompare(da);
+    }
+    return a.localeCompare(b, 'es');
+  });
+
+  const list = document.getElementById('colDdList');
+  const search2 = document.getElementById('colDdSearch');
+  search2.value = '';
+  const current = colFilters[col] || '';
+
+  list.innerHTML = vals.length ? vals.map(v => `
+    <div class="col-dd-item${v === current ? ' selected' : ''}" onclick="applyColFilter('${col}','${v.replace(/'/g, "\'")}')">${v}</div>
+  `).join('') : '<div class="col-dd-empty">Sin valores disponibles</div>';
+
+  // Position dropdown below button
+  const rect = btn.getBoundingClientRect();
+  dd.style.top  = (rect.bottom + 4) + 'px';
+  dd.style.left = Math.max(4, rect.left - 160) + 'px';
+  dd.classList.add('open');
+  search2.focus();
+}
+
+function filterColDdItems() {
+  const q = document.getElementById('colDdSearch').value.toLowerCase();
+  document.querySelectorAll('.col-dd-item').forEach(el => {
+    el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function applyColFilter(col, val) {
+  colFilters[col] = val;
+  updateColFilterButtons();
+  closeColDropdown();
+  renderTable();
+}
+
+function clearColFilter() {
+  if (activeColFilter) { delete colFilters[activeColFilter]; }
+  updateColFilterButtons();
+  closeColDropdown();
+  renderTable();
+}
+
+function closeColDropdown(resetActive = true) {
+  document.getElementById('colDropdown').classList.remove('open');
+  if (resetActive) activeColFilter = null;
+}
+
+function updateColFilterButtons() {
+  Object.keys(colKeys).forEach(col => {
+    const btn = document.getElementById('cfb-' + col);
+    if (!btn) return;
+    if (colFilters[col]) { btn.classList.add('active'); btn.textContent = '✕'; }
+    else                 { btn.classList.remove('active'); btn.textContent = '▾'; }
+  });
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', e => {
+  const dd = document.getElementById('colDropdown');
+  if (dd && !dd.contains(e.target) && !e.target.classList.contains('col-filter-btn')) {
+    closeColDropdown();
+  }
+});
+
+// ============================================================
+// SORT
+// ============================================================
+let sortCol = null;
+let sortDir = 1; // 1 asc, -1 desc
+
+function sortTable(col) {
+  if (sortCol === col) {
+    sortDir *= -1;
+  } else {
+    sortCol = col;
+    sortDir = 1;
+  }
+  // Update header classes
+  document.querySelectorAll('.sort-th').forEach(th => {
+    th.classList.remove('asc','desc');
+    th.querySelector('.sort-icon').textContent = '↕';
+  });
+  const th = document.getElementById('th-' + col);
+  if (th) {
+    th.classList.add(sortDir === 1 ? 'asc' : 'desc');
+    th.querySelector('.sort-icon').textContent = sortDir === 1 ? '↑' : '↓';
+  }
+  renderTable();
+}
+
+function sortData(data) {
+  if (!sortCol) return data;
+  const estadoOrder = { vigente: 0, proximo: 1, 'sin-fecha': 2, vencido: 3 };
+  return [...data].sort((a, b) => {
+    let va, vb;
+    if (sortCol === 'nombre')      { va = (a.nombre||'').toLowerCase(); vb = (b.nombre||'').toLowerCase(); }
+    else if (sortCol === 'cargo')  { va = (a.cargo||'').toLowerCase();  vb = (b.cargo||'').toLowerCase(); }
+    else if (sortCol === 'nivel')  { va = (a.nivel||'').toLowerCase();  vb = (b.nivel||'').toLowerCase(); }
+    else if (sortCol === 'funcion'){ va = (a.funcion||'').toLowerCase();vb = (b.funcion||'').toLowerCase(); }
+    else if (sortCol === 'resolucion') { va = (a.res_prorroga||a.res_inicio||'').toLowerCase(); vb = (b.res_prorroga||b.res_inicio||'').toLowerCase(); }
+    else if (sortCol === 'fecha_inicio') { va = a.fecha_inicio||''; vb = b.fecha_inicio||''; }
+    else if (sortCol === 'fecha_fin')    { va = a.fecha_fin||'';    vb = b.fecha_fin||''; }
+    else if (sortCol === 'estado') {
+      va = estadoOrder[getEstado(a)] ?? 99;
+      vb = estadoOrder[getEstado(b)] ?? 99;
+      return (va - vb) * sortDir;
+    }
+    if (va < vb) return -1 * sortDir;
+    if (va > vb) return  1 * sortDir;
+    return 0;
+  });
+}
+
+function renderTable() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const cargo = document.getElementById('filterCargo').value;
+  const estado = document.getElementById('filterEstado').value;
+  let data = db.autoridades.filter(a => {
+    const matchSearch = !search || a.nombre.toLowerCase().includes(search) || (a.dni||'').includes(search) || (a.cargo||'').toLowerCase().includes(search);
+    const matchCargo = !cargo || a.tipo === cargo;
+    const matchEstado = !estado || (estado === 'excepcion' ? a.excepcion : getEstado(a) === estado);
+    // Column-level filters
+    for (const [col, val] of Object.entries(colFilters)) {
+      if (!val) continue;
+      const raw = getColValue(a, col);
+      if (raw !== val) return false;
+    }
+    return matchSearch && matchCargo && matchEstado;
+  });
+  data = sortData(data);
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  document.getElementById('emptyState').style.display = data.length === 0 ? '' : 'none';
+  document.querySelector('.table-wrap').style.display = data.length === 0 ? 'none' : '';
+  data.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="person-cell"><span class="person-name">${a.nombre}</span><span class="person-dni">DNI: ${a.dni||'—'}</span></div></td>
+      <td><div style="display:flex;flex-direction:column;gap:4px">${badgeCargo(a.tipo)}<span class="muted">${a.cargo||'—'}</span></div></td>
+      <td class="muted">${a.nivel||'—'}</td>
+      <td class="muted">${a.funcion||'—'}</td>
+      <td class="muted">${a.res_prorroga || a.res_inicio || '—'}</td>
+      <td class="muted">${formatDate(a.fecha_inicio)}</td>
+      <td class="muted">${formatDate(a.fecha_fin)}</td>
+      <td>${badgeEstado(a)}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-sm" style="background:var(--navy);color:white" title="Ver historial" onclick="viewHist('${a.id}')">📜</button>
+        <button class="btn btn-sm" style="background:#1a6b3c;color:white" title="Nueva prórroga / renovar designación" onclick="openProrrogaModal('${a.id}')">🔄</button>
+        <button class="btn btn-sm btn-outline" title="Editar datos" onclick="editRecord('${a.id}')">✏️</button>
+        <button class="btn btn-sm btn-danger" title="Eliminar" onclick="deleteRecord('${a.id}')">🗑️</button>
+      </div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================
+// CRUD
+// ============================================================
+let editingId = null;
+
+function openModal(id) {
+  editingId = null;
+  clearForm();
+  document.getElementById('modalTitle').textContent = 'Nueva Autoridad';
+  document.getElementById('mainModal').classList.add('open');
+}
+
+function editRecord(id) {
+  const a = db.autoridades.find(x => x.id === id);
+  if (!a) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = 'Editar Autoridad';
+  document.getElementById('f_nombre').value = a.nombre || '';
+  document.getElementById('f_dni').value = a.dni || '';
+  document.getElementById('f_cargo').value = a.cargo || '';
+  document.getElementById('f_tipo').value = a.tipo || 'Director';
+  document.getElementById('f_nivel').value = a.nivel || '';
+  document.getElementById('f_funcion').value = a.funcion || '';
+  document.getElementById('f_res_inicio').value = a.res_inicio || '';
+  document.getElementById('f_res_prorroga').value = a.res_prorroga || '';
+  document.getElementById('f_fecha_inicio').value = a.fecha_inicio || '';
+  document.getElementById('f_fecha_fin').value = a.fecha_fin || '';
+  document.getElementById('f_excepcion').checked = a.excepcion || false;
+  document.getElementById('f_titulacion').value = a.titulacion || '';
+  document.getElementById('f_observaciones').value = a.observaciones || '';
+  document.getElementById('mainModal').classList.add('open');
+}
+
+function clearForm() {
+  ['f_nombre','f_dni','f_cargo','f_nivel','f_funcion','f_res_inicio','f_res_prorroga',
+   'f_fecha_inicio','f_fecha_fin','f_titulacion','f_observaciones'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f_excepcion').checked = false;
+  document.getElementById('f_tipo').value = 'Director';
+}
+
+function closeModal() {
+  document.getElementById('mainModal').classList.remove('open');
+  editingId = null;
+}
+
+function saveRecord() {
+  const nombre = document.getElementById('f_nombre').value.trim();
+  const dni = document.getElementById('f_dni').value.trim();
+  const cargo = document.getElementById('f_cargo').value.trim();
+  if (!nombre || !dni || !cargo) {
+    toast('⚠️ Completá los campos obligatorios (Nombre, DNI y Cargo)'); return;
+  }
+  if (editingId) {
+    const a = db.autoridades.find(x => x.id === editingId);
+    if (!a) return;
+    // Guardar en historial si cambió la resolución o cargo
+    const cambio = a.cargo !== cargo || a.res_inicio !== document.getElementById('f_res_inicio').value.trim();
+    if (cambio && a.cargo) {
+      if (!a.historial) a.historial = [];
+      a.historial.push({
+        cargo: a.cargo, tipo: a.tipo, nivel: a.nivel, funcion: a.funcion,
+        res_inicio: a.res_inicio, res_prorroga: a.res_prorroga,
+        fecha_inicio: a.fecha_inicio, fecha_fin: a.fecha_fin,
+        nota: 'Versión anterior antes de edición ' + new Date().toLocaleDateString('es-AR')
+      });
+    }
+    Object.assign(a, getFormValues());
+    sheetSave('upsert', a);
+    toast('✅ Autoridad actualizada');
+  } else {
+    const newRec = { id: genId(), historial: [], ...getFormValues() };
+    db.autoridades.push(newRec);
+    sheetSave('upsert', newRec);
+    toast('✅ Autoridad cargada correctamente');
+  }
+  saveLocal();
+  closeModal();
+  renderAll();
+}
+
+function getFormValues() {
+  return {
+    nombre: document.getElementById('f_nombre').value.trim(),
+    dni: document.getElementById('f_dni').value.trim(),
+    cargo: document.getElementById('f_cargo').value.trim(),
+    tipo: document.getElementById('f_tipo').value,
+    nivel: document.getElementById('f_nivel').value.trim(),
+    funcion: document.getElementById('f_funcion').value.trim(),
+    res_inicio: document.getElementById('f_res_inicio').value.trim(),
+    res_prorroga: document.getElementById('f_res_prorroga').value.trim(),
+    fecha_inicio: document.getElementById('f_fecha_inicio').value,
+    fecha_fin: document.getElementById('f_fecha_fin').value,
+    excepcion: document.getElementById('f_excepcion').checked,
+    titulacion: document.getElementById('f_titulacion').value.trim(),
+    observaciones: document.getElementById('f_observaciones').value.trim()
+  };
+}
+
+let bajaTargetId = null;
+
+function deleteRecord(id) {
+  const a = db.autoridades.find(x => x.id === id);
+  if (!a) return;
+  bajaTargetId = id;
+  document.getElementById('bajaModalSub').textContent = a.nombre + ' · DNI: ' + (a.dni||'—');
+  document.getElementById('baja_fecha').value = new Date().toISOString().split('T')[0];
+  document.getElementById('baja_acto').value  = '';
+  document.getElementById('baja_obs').value   = '';
+  document.getElementById('bajaModal').classList.add('open');
+}
+
+function closeBajaModal() {
+  document.getElementById('bajaModal').classList.remove('open');
+  bajaTargetId = null;
+}
+
+function confirmBaja() {
+  const fecha = document.getElementById('baja_fecha').value;
+  const acto  = document.getElementById('baja_acto').value.trim();
+  const obs   = document.getElementById('baja_obs').value.trim();
+  if (!fecha) { toast('⚠️ Ingresá la fecha de baja'); return; }
+  if (!acto)  { toast('⚠️ Ingresá el acto administrativo'); return; }
+  const a = db.autoridades.find(x => x.id === bajaTargetId);
+  if (!a) { closeBajaModal(); return; }
+  if (!db.bajas) db.bajas = [];
+  db.bajas.push({ ...a, fechaBaja: fecha, actoBaja: acto, obsBaja: obs });
+  db.autoridades = db.autoridades.filter(x => x.id !== bajaTargetId);
+  sheetSave('delete', {id: bajaTargetId});
+  saveLocal(); renderAll(); updateBajasNavBadge();
+  closeBajaModal();
+  toast('📁 ' + a.nombre + ' dado de baja. Consultalo en la sección Bajas.');
+}
+
+// ============================================================
+// HISTORIAL
+// ============================================================
+function viewHist(id) {
+  const a = db.autoridades.find(x => x.id === id);
+  if (!a) return;
+  document.getElementById('histModalTitle').textContent = 'Historial — ' + a.nombre;
+  document.getElementById('histModalSub').textContent = 'DNI: ' + (a.dni||'—') + ' · ' + (a.titulacion||'Sin titulación registrada');
+  const hist = a.historial || [];
+  let html = '<div class="hist-timeline">';
+  // Actual
+  html += `<div class="hist-item current">
+    <div class="hist-tag">Designación Actual</div>
+    <div class="hist-cargo">${a.cargo||'—'} ${badgeCargo(a.tipo)}</div>
+    <div class="hist-res" style="margin-top:5px;display:flex;gap:16px;flex-wrap:wrap">
+      ${a.nivel ? `<span>📊 <strong>Nivel – Grado:</strong> ${a.nivel}</span>` : ''}
+      ${a.funcion ? `<span>🔑 <strong>Función Ejecutiva:</strong> ${a.funcion}</span>` : ''}
+    </div>
+    <div class="hist-res" style="margin-top:4px">Res. Inicio: ${a.res_inicio||'—'} · Res. Prórroga: ${a.res_prorroga||'—'}</div>
+    <div class="hist-periodo">📅 ${formatDate(a.fecha_inicio)} → ${formatDate(a.fecha_fin)}</div>
+    ${a.observaciones ? `<div class="hist-res" style="margin-top:6px;font-style:italic">💬 ${a.observaciones}</div>` : ''}
+  </div>`;
+  if (hist.length > 0) {
+    [...hist].reverse().forEach((h, i) => {
+      html += `<div class="hist-item">
+        <div class="hist-tag">Anterior</div>
+        <div class="hist-cargo">${h.cargo||'—'} ${badgeCargo(h.tipo)}</div>
+        <div class="hist-res" style="margin-top:5px;display:flex;gap:16px;flex-wrap:wrap">
+          ${h.nivel ? `<span>📊 <strong>Nivel – Grado:</strong> ${h.nivel}</span>` : ''}
+          ${h.funcion ? `<span>🔑 <strong>Función Ejecutiva:</strong> ${h.funcion}</span>` : ''}
+        </div>
+        <div class="hist-res" style="margin-top:4px">Res. Inicio: ${h.res_inicio||'—'} · Res. Prórroga: ${h.res_prorroga||'—'}</div>
+        <div class="hist-periodo">📅 ${formatDate(h.fecha_inicio)} → ${formatDate(h.fecha_fin)}</div>
+        ${h.nota ? `<div class="hist-res" style="margin-top:4px;font-style:italic">💬 ${h.nota}</div>` : ''}
+      </div>`;
+    });
+  } else {
+    html += `<div class="hist-item" style="text-align:center;color:var(--text-muted);font-size:0.85rem">No hay designaciones anteriores registradas</div>`;
+  }
+  html += '</div>';
+  document.getElementById('histModalBody').innerHTML = html;
+  document.getElementById('histModal').classList.add('open');
+}
+
+function closeHistModal() { document.getElementById('histModal').classList.remove('open'); }
+
+// ============================================================
+// INFORMES
+// ============================================================
+
+// Llenar todos los selectores de la consulta con valores reales del sistema
+function populateQuerySelects() {
+  const fields = [
+    { id: 'q_nombre',      key: 'nombre' },
+    { id: 'q_dni',         key: 'dni' },
+    { id: 'q_titulacion',  key: 'titulacion' },
+    { id: 'q_cargo',       key: 'cargo' },
+    { id: 'q_nivel',       key: 'nivel' },
+    { id: 'q_funcion',     key: 'funcion' },
+    { id: 'q_res_inicio',  key: 'res_inicio' },
+    { id: 'q_res_prorroga',key: 'res_prorroga' },
+  ];
+  fields.forEach(({ id, key }) => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const first = sel.options[0];
+    sel.innerHTML = '';
+    sel.appendChild(first);
+    const vals = [...new Set(
+      db.autoridades.map(a => (a[key]||'').trim()).filter(Boolean)
+    )].sort((a,b) => a.localeCompare(b, 'es'));
+    vals.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v; opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  });
+  // Años de vencimiento
+  const selAnio = document.getElementById('q_anio');
+  if (selAnio) {
+    const first = selAnio.options[0];
+    selAnio.innerHTML = ''; selAnio.appendChild(first);
+    const years = [...new Set(
+      db.autoridades.map(a => a.fecha_fin ? a.fecha_fin.slice(0,4) : '').filter(Boolean)
+    )].sort();
+    years.forEach(y => {
+      const opt = document.createElement('option');
+      opt.value = y; opt.textContent = y;
+      selAnio.appendChild(opt);
+    });
+  }
+}
+
+// Alias para compatibilidad
+function populateYears() { populateQuerySelects(); }
+
+let lastQueryData = [];
+
+function runQuery() {
+  const tipo        = document.getElementById('q_tipo').value;
+  const estado      = document.getElementById('q_estado').value;
+  const excepcion   = document.getElementById('q_excepcion').value;
+  const anio        = document.getElementById('q_anio').value;
+  const nombre      = document.getElementById('q_nombre').value;
+  const dni         = document.getElementById('q_dni').value;
+  const cargo       = document.getElementById('q_cargo').value;
+  const nivel       = document.getElementById('q_nivel').value;
+  const funcion     = document.getElementById('q_funcion').value;
+  const titulacion  = document.getElementById('q_titulacion').value;
+  const res_inicio  = document.getElementById('q_res_inicio').value;
+  const res_prorroga= document.getElementById('q_res_prorroga').value;
+  const fi_desde    = document.getElementById('q_fi_desde').value;
+  const fi_hasta    = document.getElementById('q_fi_hasta').value;
+  const ff_desde    = document.getElementById('q_ff_desde').value;
+  const ff_hasta    = document.getElementById('q_ff_hasta').value;
+  const obs         = document.getElementById('q_obs').value.trim().toLowerCase();
+
+  let data = db.autoridades.filter(a => {
+    if (tipo && a.tipo !== tipo) return false;
+    if (estado && getEstado(a) !== estado) return false;
+    if (excepcion === 'si' && !a.excepcion) return false;
+    if (excepcion === 'no' && a.excepcion) return false;
+    if (anio && (!a.fecha_fin || a.fecha_fin.slice(0,4) !== anio)) return false;
+    if (nombre && (a.nombre||'') !== nombre) return false;
+    if (dni && (a.dni||'') !== dni) return false;
+    if (cargo && (a.cargo||'') !== cargo) return false;
+    if (nivel && (a.nivel||'') !== nivel) return false;
+    if (funcion && (a.funcion||'') !== funcion) return false;
+    if (titulacion && (a.titulacion||'') !== titulacion) return false;
+    if (res_inicio && (a.res_inicio||'') !== res_inicio) return false;
+    if (res_prorroga && (a.res_prorroga||'') !== res_prorroga) return false;
+    if (obs && !(a.observaciones||'').toLowerCase().includes(obs.toLowerCase())) return false;
+    if (fi_desde && a.fecha_inicio && a.fecha_inicio < fi_desde) return false;
+    if (fi_hasta && a.fecha_inicio && a.fecha_inicio > fi_hasta) return false;
+    if (ff_desde && a.fecha_fin && a.fecha_fin < ff_desde) return false;
+    if (ff_hasta && a.fecha_fin && a.fecha_fin > ff_hasta) return false;
+    return true;
+  });
+
+  lastQueryData = data;
+
+  // Armar etiqueta descriptiva
+  const partes = [];
+  if (nombre) partes.push('nombre: "' + nombre + '"');
+  if (dni) partes.push('DNI: ' + dni);
+  if (tipo) partes.push(tipo + 's');
+  if (cargo) partes.push('cargo: "' + cargo + '"');
+  if (nivel) partes.push('nivel: ' + nivel);
+  if (funcion) partes.push('función: ' + funcion.toUpperCase());
+  if (excepcion === 'si') partes.push('por excepción');
+  if (excepcion === 'no') partes.push('sin excepción');
+  if (res_inicio) partes.push('res. inicio: "' + res_inicio + '"');
+  if (res_prorroga) partes.push('res. prórroga: "' + res_prorroga + '"');
+  if (titulacion) partes.push('titulación: "' + titulacion + '"');
+  if (estado === 'vigente') partes.push('vigentes');
+  if (estado === 'vencido') partes.push('vencidos');
+  if (estado === 'proximo') partes.push('por vencer');
+  if (anio) partes.push('vencen en ' + anio);
+  if (fi_desde || fi_hasta) partes.push('inicio: ' + (fi_desde ? formatDate(fi_desde) : '*') + ' → ' + (fi_hasta ? formatDate(fi_hasta) : '*'));
+  if (ff_desde || ff_hasta) partes.push('fin: ' + (ff_desde ? formatDate(ff_desde) : '*') + ' → ' + (ff_hasta ? formatDate(ff_hasta) : '*'));
+  if (obs) partes.push('obs: "' + obs + '"');
+
+  const hoy = new Date().toLocaleDateString('es-AR', {day:'2-digit',month:'2-digit',year:'numeric'});
+  const title = partes.length ? partes.join(' · ') : 'Todas las autoridades';
+  showReport(title, `${data.length} resultado${data.length !== 1 ? 's' : ''} — Generado el ${hoy}`, reportTableHTML(data, true));
+}
+
+function clearQuery() {
+  ['q_tipo','q_estado','q_excepcion','q_anio',
+   'q_nombre','q_dni','q_cargo','q_nivel','q_funcion','q_titulacion',
+   'q_res_inicio','q_res_prorroga'
+  ].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  ['q_fi_desde','q_fi_hasta','q_ff_desde','q_ff_hasta','q_obs'
+  ].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  document.getElementById('reportResult').style.display = 'none';
+  lastQueryData = [];
+}
+
+function quickReport(tipo) {
+  const hoy = new Date().toLocaleDateString('es-AR', {day:'2-digit',month:'2-digit',year:'numeric'});
+  let title, subtitle, data, content;
+
+  if (tipo === 'vigentes') {
+    data = db.autoridades.filter(a => getEstado(a) === 'vigente' || (a.excepcion && getEstado(a) !== 'vencido'));
+    title = 'Autoridades con Designación Vigente';
+    subtitle = `${data.length} autoridades al ${hoy}`;
+    content = reportTableHTML(data, true);
+  } else if (tipo === 'vencidos') {
+    data = db.autoridades.filter(a => getEstado(a) === 'vencido');
+    title = 'Designaciones Vencidas';
+    subtitle = `${data.length} designaciones requieren renovación`;
+    content = reportTableHTML(data, true);
+  } else if (tipo === 'proximo30') {
+    data = db.autoridades.filter(a => getEstado(a) === 'proximo');
+    title = 'Designaciones por Vencer (próximos 30 días)';
+    subtitle = `${data.length} autoridades`;
+    content = reportTableHTML(data, true);
+  } else if (tipo === 'excepcion') {
+    data = db.autoridades.filter(a => a.excepcion);
+    title = 'Designaciones por Excepción';
+    subtitle = `${data.length} autoridades designadas por excepción`;
+    content = reportTableHTML(data, true);
+  } else if (tipo === 'porcargo') {
+    data = db.autoridades;
+    title = 'Autoridades Agrupadas por Cargo';
+    subtitle = `Total: ${data.length} — Generado el ${hoy}`;
+    const grupos = ['Director Nacional','Director General','Director','Coordinador'];
+    let html = '';
+    grupos.forEach(g => {
+      const sub = data.filter(a => a.tipo === g);
+      if (sub.length === 0) return;
+      html += `<div style="padding:1rem 1.5rem 0.25rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted)">${g}s (${sub.length})</div>`;
+      html += reportTableHTML(sub, true);
+    });
+    content = html;
+  } else if (tipo === 'historial') {
+    data = db.autoridades;
+    title = 'Historial Completo de Resoluciones';
+    subtitle = `Generado el ${hoy}`;
+    let rows = '';
+    db.autoridades.forEach(a => {
+      (a.historial||[]).forEach(h => {
+        rows += `<tr>
+          <td><div class="person-cell"><span class="person-name">${a.nombre}</span><span class="person-dni">DNI: ${a.dni||'—'}</span></div></td>
+          <td class="muted">${h.cargo||'—'}</td>
+          <td class="muted">${h.res_inicio||'—'}</td>
+          <td class="muted">${h.res_prorroga||'—'}</td>
+          <td class="muted">${formatDate(h.fecha_inicio)} → ${formatDate(h.fecha_fin)}</td>
+          <td><span class="badge" style="background:#e0e7ef;color:#1a3260">Histórica</span></td>
+        </tr>`;
+      });
+      rows += `<tr style="background:var(--gold-pale)">
+        <td><div class="person-cell"><span class="person-name">${a.nombre}</span><span class="person-dni">DNI: ${a.dni||'—'}</span></div></td>
+        <td class="muted">${a.cargo||'—'}</td>
+        <td class="muted">${a.res_inicio||'—'}</td>
+        <td class="muted">${a.res_prorroga||'—'}</td>
+        <td class="muted">${formatDate(a.fecha_inicio)} → ${formatDate(a.fecha_fin)}</td>
+        <td><span class="badge badge-ok">Vigente</span></td>
+      </tr>`;
+    });
+    content = `<div style="overflow-x:auto"><table><thead><tr>
+      <th>Autoridad</th><th>Cargo</th><th>Res. Inicio</th><th>Res. Prórroga</th><th>Período</th><th>Estado</th>
+    </tr></thead><tbody>${rows||'<tr><td colspan=6 style="text-align:center;color:var(--text-muted);padding:2rem">Sin datos</td></tr>'}</tbody></table></div>`;
+  }
+  lastQueryData = data || [];
+  showReport(title, subtitle, content);
+}
+
+function showReport(title, subtitle, content) {
+  document.getElementById('reportTitle').textContent = title;
+  document.getElementById('reportSubtitle').textContent = subtitle;
+  document.getElementById('reportContent').innerHTML = content || `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Sin resultados</div><div class="empty-text">No hay autoridades que coincidan con este criterio.</div></div>`;
+  document.getElementById('reportResult').style.display = '';
+  document.getElementById('reportResult').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function reportTableHTML(data, showEstado) {
+  if (data.length === 0) return `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Sin resultados</div><div class="empty-text">No hay autoridades que coincidan con este criterio.</div></div>`;
+  let rows = data.map(a => `<tr>
+    <td><div class="person-cell"><span class="person-name">${a.nombre}</span><span class="person-dni">DNI: ${a.dni||'—'}</span></div></td>
+    <td><div style="display:flex;flex-direction:column;gap:4px">${badgeCargo(a.tipo)}<span class="muted">${a.cargo||'—'}</span></div></td>
+    <td class="muted">${a.nivel||'—'}</td>
+    <td class="muted">${a.funcion||'—'}</td>
+    <td class="muted">${a.res_prorroga || a.res_inicio || '—'}</td>
+    <td class="muted">${formatDate(a.fecha_inicio)} → ${formatDate(a.fecha_fin)}</td>
+    ${showEstado ? `<td>${badgeEstado(a)}</td>` : ''}
+  </tr>`).join('');
+  return `<div style="overflow-x:auto"><table><thead><tr>
+    <th>Autoridad</th><th>Cargo</th><th>Nivel – Grado</th><th>Función Ejecutiva</th><th>Resolución Vigente</th><th>Período</th>${showEstado ? '<th>Estado</th>' : ''}
+  </tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// ============================================================
+// EXPORTAR A EXCEL
+// ============================================================
+function exportToExcel() {
+  if (!lastQueryData || lastQueryData.length === 0) {
+    toast('⚠️ No hay datos para exportar'); return;
+  }
+  const title = document.getElementById('reportTitle').textContent;
+  const hoy = new Date().toLocaleDateString('es-AR');
+
+  // Construir CSV con BOM para que Excel abra con tildes
+  const BOM = '\uFEFF';
+  const headers = ['Apellido y Nombre','DNI','Tipo de Cargo','Denominación del Cargo','Nivel-Grado','Función Ejecutiva','Resolución Inicio','Resolución Prórroga','Fecha Inicio','Fecha Fin','Estado','Por Excepción','Titulación','Observaciones'];
+
+  const rows = lastQueryData.map(a => [
+    a.nombre || '',
+    a.dni || '',
+    a.tipo || '',
+    a.cargo || '',
+    a.nivel || '',
+    a.funcion || '',
+    a.res_inicio || '',
+    a.res_prorroga || '',
+    formatDate(a.fecha_inicio),
+    formatDate(a.fecha_fin),
+    {vigente:'Vigente',vencido:'Vencido',proximo:'Por vencer','sin-fecha':'Sin fecha'}[getEstado(a)] || '',
+    a.excepcion ? 'Sí' : 'No',
+    a.titulacion || '',
+    a.observaciones || ''
+  ]);
+
+  const csvContent = BOM + [headers, ...rows]
+    .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+    .join('\n');
+
+  const blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  const filename = 'autoridades_' + title.slice(0,30).replace(/[^a-zA-Z0-9áéíóúñ ]/g,'_').trim().replace(/ /g,'_') + '_' + hoy.replace(/\//g,'-') + '.csv';
+  link.download = filename;
+  link.click();
+  toast('✅ Archivo CSV descargado — abrilo con Excel');
+}
+
+// ============================================================
+// EXPORT / IMPORT
+// ============================================================
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'autoridades-backup-' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  toast('✅ Backup exportado');
+}
+
+function importData() { document.getElementById('importFile').click(); }
+
+function handleImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (imported.autoridades) {
+        if (confirm(`Se importarán ${imported.autoridades.length} autoridades. ¿Continuar?`)) {
+          db = imported;
+          saveLocal();
+          renderAll();
+          toast('✅ Datos importados correctamente');
+        }
+      } else { toast('⚠️ Archivo inválido'); }
+    } catch(err) { toast('⚠️ Error al leer el archivo'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ============================================================
+// PRÓRROGA / RENOVACIÓN
+// ============================================================
+let prorrogaId = null;
+
+function openProrrogaModal(id) {
+  const a = db.autoridades.find(x => x.id === id);
+  if (!a) return;
+  prorrogaId = id;
+  document.getElementById('prorrogaModalSub').textContent = a.nombre + ' · DNI: ' + (a.dni||'—');
+  // Mostrar resumen de lo que se va a archivar
+  document.getElementById('prorrogaResumenContenido').innerHTML = `
+    <div style="font-weight:500;color:var(--navy);margin-bottom:4px">${a.cargo||'—'} ${badgeCargo(a.tipo)}</div>
+    <div style="font-size:0.82rem;color:var(--text-muted)">
+      Res. Inicio: <strong>${a.res_inicio||'—'}</strong>
+      ${a.res_prorroga ? ' · Res. Prórroga: <strong>'+a.res_prorroga+'</strong>' : ''}
+    </div>
+    <div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px">
+      📅 ${formatDate(a.fecha_inicio)} → ${formatDate(a.fecha_fin)}
+    </div>
+  `;
+  // Pre-completar con los datos actuales para que solo cambien lo necesario
+  document.getElementById('p_cargo').value = a.cargo || '';
+  document.getElementById('p_tipo').value = a.tipo || 'Director';
+  document.getElementById('p_nivel').value = a.nivel || '';
+  document.getElementById('p_funcion').value = a.funcion || '';
+  document.getElementById('p_res_inicio').value = '';
+  document.getElementById('p_res_prorroga').value = '';
+  document.getElementById('p_fecha_inicio').value = a.fecha_fin || '';
+  document.getElementById('p_fecha_fin').value = '';
+  document.getElementById('p_excepcion').checked = false;
+  document.getElementById('p_observaciones').value = '';
+  setProrrogaTipo('prorroga');
+  document.getElementById('prorrogaModal').classList.add('open');
+}
+
+function closeProrrogaModal() {
+  document.getElementById('prorrogaModal').classList.remove('open');
+  prorrogaId = null;
+}
+
+let prorrogaTipo = 'prorroga'; // 'prorroga' | 'nueva'
+
+function setProrrogaTipo(tipo) {
+  prorrogaTipo = tipo;
+  const isProrroga = tipo === 'prorroga';
+
+  // Tab styles
+  document.getElementById('ptab-prorroga').style.background = isProrroga ? 'var(--navy)' : 'var(--white)';
+  document.getElementById('ptab-prorroga').style.color      = isProrroga ? 'white' : 'var(--text-muted)';
+  document.getElementById('ptab-nueva').style.background    = !isProrroga ? 'var(--navy)' : 'var(--white)';
+  document.getElementById('ptab-nueva').style.color         = !isProrroga ? 'white' : 'var(--text-muted)';
+
+  // Alert text
+  document.getElementById('p_alert_text').textContent = isProrroga
+    ? 'La designación actual quedará archivada. En una prórroga la Resolución Prórroga es el campo obligatorio.'
+    : 'La designación actual quedará archivada. En una nueva designación la Resolución de Inicio es obligatoria.';
+
+  // Section title
+  document.getElementById('p_section_cargo_title').textContent = isProrroga
+    ? 'Cargo (se mantiene igual salvo que cambie)'
+    : 'Nuevo Cargo';
+
+  // Res. Inicio: optativa en prórroga, obligatoria en nueva designación
+  const reqInicio = document.getElementById('p_label_res_inicio');
+  reqInicio.innerHTML = 'Resolución de Inicio' + (!isProrroga ? ' <span class="req">*</span>' : '');
+
+  // Res. Prórroga: obligatoria en prórroga, optativa en nueva designación
+  const reqProrroga = document.getElementById('p_label_res_prorroga');
+  reqProrroga.innerHTML = 'Resolución Prórroga' + (isProrroga ? ' <span class="req">*</span>' : '');
+}
+
+function saveProrroga() {
+  const a = db.autoridades.find(x => x.id === prorrogaId);
+  if (!a) return;
+  const cargo       = document.getElementById('p_cargo').value.trim();
+  const res_inicio  = document.getElementById('p_res_inicio').value.trim();
+  const res_prorroga= document.getElementById('p_res_prorroga').value.trim();
+  const fecha_inicio = document.getElementById('p_fecha_inicio').value;
+  const fecha_fin    = document.getElementById('p_fecha_fin').value;
+
+  // Validation depends on type
+  if (!cargo || !fecha_inicio || !fecha_fin) {
+    toast('⚠️ Completá los campos obligatorios: Cargo y ambas fechas');
+    return;
+  }
+  if (prorrogaTipo === 'prorroga' && !res_prorroga) {
+    toast('⚠️ En una prórroga la Resolución Prórroga es obligatoria');
+    return;
+  }
+  if (prorrogaTipo === 'nueva' && !res_inicio) {
+    toast('⚠️ En una nueva designación la Resolución de Inicio es obligatoria');
+    return;
+  }
+  // Archivar designación actual en historial
+  if (!a.historial) a.historial = [];
+  const tipoLabel = prorrogaTipo === 'prorroga' ? 'prórroga' : 'nueva designación';
+  a.historial.push({
+    cargo: a.cargo, tipo: a.tipo, nivel: a.nivel, funcion: a.funcion,
+    res_inicio: a.res_inicio, res_prorroga: a.res_prorroga,
+    fecha_inicio: a.fecha_inicio, fecha_fin: a.fecha_fin,
+    nota: 'Archivada al registrar ' + tipoLabel + ' el ' + new Date().toLocaleDateString('es-AR')
+  });
+  // Actualizar con la nueva designación
+  a.cargo = cargo;
+  a.tipo = document.getElementById('p_tipo').value;
+  a.nivel = document.getElementById('p_nivel').value.trim();
+  a.funcion = document.getElementById('p_funcion').value.trim();
+  a.res_inicio = res_inicio;
+  a.res_prorroga = document.getElementById('p_res_prorroga').value.trim();
+  a.fecha_inicio = fecha_inicio;
+  a.fecha_fin = fecha_fin;
+  a.excepcion = document.getElementById('p_excepcion').checked;
+  a.observaciones = document.getElementById('p_observaciones').value.trim();
+  sheetSave('upsert', a);
+  saveLocal();
+  closeProrrogaModal();
+  renderAll();
+  toast('✅ ' + (prorrogaTipo === 'prorroga' ? 'Prórroga' : 'Nueva designación') + ' registrada. La anterior quedó guardada en el historial.');
+}
+
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ============================================================
+// APPS SCRIPT CODE
+// ============================================================
+document.getElementById('appsScriptCode').textContent = `// =====================================================
+// SISTEMA DE AUTORIDADES — Apps Script
+// Pegá TODO este código en Apps Script y publicalo
+// como aplicación web (acceso: Cualquier persona)
+// =====================================================
+
+const SHEET_NAME = 'Autoridades';
+const COLS = ['id','nombre','dni','cargo','tipo','nivel','funcion',
+              'res_inicio','res_prorroga','fecha_inicio','fecha_fin',
+              'excepcion','titulacion','observaciones','historial'];
+
+function getSheet() {
+  return SpreadsheetApp.getActiveSpreadsheet()
+         .getSheetByName(SHEET_NAME);
+}
+
+function cors(output) {
+  return output
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const action   = e.parameter.action   || 'getAll';
+    const callback = e.parameter.callback || '';
+
+    function respond(data) {
+      const json = JSON.stringify(data);
+      // JSONP: wrap in callback if provided (needed for browser fetch)
+      const body = callback ? callback + '(' + json + ')' : json;
+      const mime = callback
+        ? ContentService.MimeType.JAVASCRIPT
+        : ContentService.MimeType.JSON;
+      return ContentService.createTextOutput(body).setMimeType(mime);
+    }
+
+    if (action === 'ping') {
+      return respond({ ok: true, version: '2.1' });
+    }
+
+    if (action === 'getAll') {
+      const sheet = getSheet();
+      const rows  = sheet.getDataRange().getValues();
+      if (rows.length <= 1) return respond({ autoridades: [] });
+      const headers = rows[0];
+      const autoridades = rows.slice(1).map(row => {
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = row[i] === '' ? null : row[i]; });
+        try { obj.historial = JSON.parse(obj.historial || '[]'); }
+        catch(ex) { obj.historial = []; }
+        obj.excepcion = obj.excepcion === true || obj.excepcion === 'true';
+        return obj;
+      });
+      return respond({ autoridades });
+    }
+
+    return respond({ ok: false, error: 'Acción desconocida: ' + action });
+  } catch(err) {
+    const callback = (e.parameter && e.parameter.callback) || '';
+    const json = JSON.stringify({ ok: false, error: err.message });
+    const body = callback ? callback + '(' + json + ')' : json;
+    return ContentService.createTextOutput(body)
+      .setMimeType(callback ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const body    = JSON.parse(e.postData.contents);
+    const action  = body.action;
+    const payload = body.payload;
+    const sheet   = getSheet();
+
+    // Ensure header row exists
+    const existing = sheet.getLastRow();
+    if (existing === 0) {
+      sheet.appendRow(COLS);
+    }
+
+    if (action === 'upsert') {
+      upsertRecord(sheet, payload);
+    } else if (action === 'delete') {
+      deleteRecord(sheet, payload.id);
+    } else if (action === 'syncAll') {
+      // Full replace — used on first connect
+      sheet.clearContents();
+      sheet.appendRow(COLS);
+      payload.forEach(rec => sheet.appendRow(recToRow(rec)));
+    }
+
+    return cors(ContentService.createTextOutput(
+      JSON.stringify({ ok: true })
+    ));
+  } catch(err) {
+    return cors(ContentService.createTextOutput(
+      JSON.stringify({ ok: false, error: err.message })
+    ));
+  }
+}
+
+function recToRow(rec) {
+  return COLS.map(c => {
+    if (c === 'historial') return JSON.stringify(rec[c] || []);
+    if (c === 'excepcion') return rec[c] ? 'true' : 'false';
+    return rec[c] !== undefined && rec[c] !== null ? rec[c] : '';
+  });
+}
+
+function upsertRecord(sheet, rec) {
+  const data = sheet.getDataRange().getValues();
+  const idCol = COLS.indexOf('id');
+  // Find existing row
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][idCol] == rec.id) {
+      const row = i + 1;
+      sheet.getRange(row, 1, 1, COLS.length).setValues([recToRow(rec)]);
+      return;
+    }
+  }
+  // Not found — append
+  sheet.appendRow(recToRow(rec));
+}
+
+function deleteRecord(sheet, id) {
+  const data   = sheet.getDataRange().getValues();
+  const idCol  = COLS.indexOf('id');
+  for (let i = data.length - 1; i >= 1; i--) {
+    if (data[i][idCol] == id) {
+      sheet.deleteRow(i + 1);
+      return;
+    }
+  }
+}`;
+
+// ============================================================
+// CARGOS VACANTES
+// ============================================================
+let vacSortCol = null;
+let vacSortDir = 1;
+let editingVacanteId = null;
+
+function renderVacantes() {
+  const search = (document.getElementById('vacSearchInput')?.value || '').toLowerCase();
+  const filtroEstado = document.getElementById('vacFilterEstado')?.value || '';
+
+  let data = (db.vacantes || []).filter(v => {
+    const ms = !search || (v.cargo||'').toLowerCase().includes(search)
+                        || (v.nivel||'').toLowerCase().includes(search)
+                        || (v.funcion||'').toLowerCase().includes(search);
+    const me = !filtroEstado || v.estado === filtroEstado;
+    return ms && me;
+  });
+
+  if (vacSortCol) {
+    data = [...data].sort((a, b) => {
+      const va = (a[vacSortCol]||'').toLowerCase();
+      const vb = (b[vacSortCol]||'').toLowerCase();
+      return va < vb ? -vacSortDir : va > vb ? vacSortDir : 0;
+    });
+  }
+
+  // Stats
+  const total    = db.vacantes.length;
+  const vacantes = db.vacantes.filter(v => v.estado === 'vacante').length;
+  const cubiertos= db.vacantes.filter(v => v.estado === 'cubierto').length;
+  const statsEl  = document.getElementById('vacStatsGrid');
+  if (statsEl) statsEl.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Cargos</div><div class="stat-num">${total}</div><div class="stat-sub">registrados</div></div>
+    <div class="stat-card"><div class="stat-label">Vacantes</div><div class="stat-num" style="color:var(--danger)">${vacantes}</div><div class="stat-sub">sin cubrir</div></div>
+    <div class="stat-card"><div class="stat-label">Cubiertos</div><div class="stat-num" style="color:var(--success)">${cubiertos}</div><div class="stat-sub">con autoridad designada</div></div>
+  `;
+
+  const tbody = document.getElementById('vacTableBody');
+  const wrap  = document.getElementById('vacTableWrap');
+  const empty = document.getElementById('vacEmptyState');
+  if (!tbody) return;
+
+  tbody.innerHTML = '';
+  const noData = data.length === 0;
+  if (wrap)  wrap.style.display  = noData ? 'none' : '';
+  if (empty) empty.style.display = noData ? '' : 'none';
+
+  data.forEach(v => {
+    const badgeEstadoVac = v.estado === 'vacante'
+      ? '<span class="badge badge-venc">Vacante</span>'
+      : '<span class="badge badge-ok">Cubierto</span>';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span style="font-weight:500;color:var(--navy)">${v.cargo||'—'}</span></td>
+      <td>${badgeCargo(v.tipo)}</td>
+      <td class="muted">${v.nivel||'—'}</td>
+      <td class="muted">${v.funcion||'—'}</td>
+      <td>${badgeEstadoVac}</td>
+      <td class="muted" style="max-width:200px;white-space:normal;font-size:0.78rem">${v.obs||'—'}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-sm" style="background:var(--navy);color:white" title="Cambiar estado" onclick="toggleVacanteEstado('${v.id}')">⇄</button>
+        <button class="btn btn-sm btn-outline" title="Editar" onclick="editVacante('${v.id}')">✏️</button>
+        <button class="btn btn-sm btn-danger" title="Eliminar" onclick="deleteVacante('${v.id}')">🗑️</button>
+      </div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sortVacantes(col) {
+  if (vacSortCol === col) { vacSortDir *= -1; } else { vacSortCol = col; vacSortDir = 1; }
+  document.querySelectorAll('[id^="vth-"]').forEach(th => {
+    th.classList.remove('asc','desc');
+    const si = th.querySelector('.sort-icon'); if(si) si.textContent = '↕';
+  });
+  const th = document.getElementById('vth-' + col);
+  if (th) { th.classList.add(vacSortDir === 1 ? 'asc' : 'desc'); th.querySelector('.sort-icon').textContent = vacSortDir === 1 ? '↑' : '↓'; }
+  renderVacantes();
+}
+
+function openVacanteModal() {
+  editingVacanteId = null;
+  document.getElementById('vacanteModalTitle').textContent = 'Nuevo Cargo';
+  ['v_cargo','v_nivel','v_funcion','v_obs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('v_tipo').value   = 'Director';
+  document.getElementById('v_estado').value = 'vacante';
+  document.getElementById('vacanteModal').classList.add('open');
+}
+
+function editVacante(id) {
+  const v = (db.vacantes||[]).find(x => x.id === id);
+  if (!v) return;
+  editingVacanteId = id;
+  document.getElementById('vacanteModalTitle').textContent = 'Editar Cargo';
+  document.getElementById('v_cargo').value  = v.cargo  || '';
+  document.getElementById('v_tipo').value   = v.tipo   || 'Director';
+  document.getElementById('v_nivel').value  = v.nivel  || '';
+  document.getElementById('v_funcion').value= v.funcion|| '';
+  document.getElementById('v_estado').value = v.estado || 'vacante';
+  document.getElementById('v_obs').value    = v.obs    || '';
+  document.getElementById('vacanteModal').classList.add('open');
+}
+
+function closeVacanteModal() {
+  document.getElementById('vacanteModal').classList.remove('open');
+  editingVacanteId = null;
+}
+
+function saveVacante() {
+  const cargo = document.getElementById('v_cargo').value.trim();
+  if (!cargo) { toast('⚠️ El nombre del cargo es obligatorio'); return; }
+  if (!db.vacantes) db.vacantes = [];
+  const record = {
+    cargo,
+    tipo:   document.getElementById('v_tipo').value,
+    nivel:  document.getElementById('v_nivel').value.trim(),
+    funcion:document.getElementById('v_funcion').value.trim(),
+    estado: document.getElementById('v_estado').value,
+    obs:    document.getElementById('v_obs').value.trim(),
+  };
+  if (editingVacanteId) {
+    const idx = db.vacantes.findIndex(x => x.id === editingVacanteId);
+    if (idx > -1) db.vacantes[idx] = { ...db.vacantes[idx], ...record };
+    toast('✅ Cargo actualizado');
+  } else {
+    db.vacantes.push({ id: genId(), ...record });
+    toast('✅ Cargo agregado');
+  }
+  saveLocal();
+  closeVacanteModal();
+  renderVacantes();
+}
+
+function toggleVacanteEstado(id) {
+  const v = (db.vacantes||[]).find(x => x.id === id);
+  if (!v) return;
+  v.estado = v.estado === 'vacante' ? 'cubierto' : 'vacante';
+  saveLocal();
+  renderVacantes();
+  toast(v.estado === 'cubierto' ? '✅ Marcado como Cubierto' : '🔴 Marcado como Vacante');
+}
+
+function deleteVacante(id) {
+  const v = (db.vacantes||[]).find(x => x.id === id);
+  if (!v) return;
+  showConfirm({
+    icon: '🗑️',
+    title: 'Eliminar cargo',
+    msg: '<strong>' + (v.cargo||'este cargo') + '</strong><br>Esta acción no se puede deshacer.',
+    okLabel: 'Eliminar',
+    okStyle: 'danger',
+    callback: () => {
+      db.vacantes = db.vacantes.filter(x => x.id !== id);
+      saveLocal(); renderVacantes();
+      toast('🗑️ Cargo eliminado');
+    }
+  });
+}
+
+// ============================================================
+// CUSTOM CONFIRM DIALOG
+// ============================================================
+let confirmCallback = null;
+
+function showConfirm(opts) {
+  // opts: { icon, title, msg, okLabel, okStyle, callback }
+  document.getElementById('confirmIcon').textContent  = opts.icon  || '⚠️';
+  document.getElementById('confirmTitle').textContent = opts.title || '¿Confirmar acción?';
+  document.getElementById('confirmMsg').innerHTML     = opts.msg   || '';
+  const btn = document.getElementById('confirmOkBtn');
+  btn.textContent  = opts.okLabel || 'Confirmar';
+  btn.style.background = opts.okStyle === 'danger' ? 'var(--danger)' : 'var(--navy)';
+  btn.style.color = 'white';
+  btn.style.border = 'none';
+  confirmCallback = opts.callback || null;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function closeConfirm(ok) {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  if (ok && confirmCallback) confirmCallback();
+  confirmCallback = null;
+}
+
+// ============================================================
+// BAJAS
+// ============================================================
+function renderBajas() {
+  if (!db.bajas) db.bajas = [];
+  const search     = (document.getElementById('bajasSearchInput')?.value || '').toLowerCase();
+  const filtroTipo = document.getElementById('bajasFilterTipo')?.value || '';
+
+  let data = db.bajas.filter(a => {
+    const ms = !search
+      || (a.nombre||'').toLowerCase().includes(search)
+      || (a.dni||'').includes(search)
+      || (a.cargo||'').toLowerCase().includes(search);
+    const mt = !filtroTipo || a.tipo === filtroTipo;
+    return ms && mt;
+  });
+
+  // Stats
+  const statsEl = document.getElementById('bajasStatsGrid');
+  if (statsEl) {
+    const porTipo = t => db.bajas.filter(a => a.tipo === t).length;
+    statsEl.innerHTML = `
+      <div class="stat-card"><div class="stat-label">Total Bajas</div><div class="stat-num">${db.bajas.length}</div><div class="stat-sub">registros archivados</div></div>
+      <div class="stat-card"><div class="stat-label">Coordinadores</div><div class="stat-num">${porTipo('Coordinador')}</div></div>
+      <div class="stat-card"><div class="stat-label">Directores</div><div class="stat-num">${porTipo('Director')}</div></div>
+      <div class="stat-card"><div class="stat-label">Dir. Generales</div><div class="stat-num">${porTipo('Director General')}</div></div>
+      <div class="stat-card"><div class="stat-label">Dir. Nacionales</div><div class="stat-num">${porTipo('Director Nacional')}</div></div>
+    `;
+  }
+
+  const tbody = document.getElementById('bajasTableBody');
+  const wrap  = document.getElementById('bajasTableWrap');
+  const empty = document.getElementById('bajasEmptyState');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  const noData = data.length === 0;
+  if (wrap)  wrap.style.display  = noData ? 'none' : '';
+  if (empty) empty.style.display = noData ? '' : 'none';
+
+  // Sort newest baja first
+  data = [...data].sort((a,b) => (b.fechaBaja||'').localeCompare(a.fechaBaja||''));
+
+  data.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.style.opacity = '0.85';
+    tr.innerHTML = `
+      <td><div class="person-cell">
+        <span class="person-name">${a.nombre||'—'}</span>
+        <span class="person-dni">DNI: ${a.dni||'—'} · ${a.titulacion||'Sin titulación'}</span>
+      </div></td>
+      <td><div style="display:flex;flex-direction:column;gap:3px">${badgeCargo(a.tipo)}<span class="muted">${a.cargo||'—'}</span></div></td>
+      <td class="muted">${a.nivel||'—'}</td>
+      <td class="muted">${a.funcion||'—'}</td>
+      <td class="muted">${a.res_prorroga||a.res_inicio||'—'}</td>
+      <td class="muted">${formatDate(a.fecha_inicio)} → ${formatDate(a.fecha_fin)}</td>
+      <td><span class="badge" style="background:#f0ece0;color:#5a4e35">${formatDate(a.fechaBaja)}</span></td>
+      <td class="muted">${a.actoBaja||'—'}</td>
+      <td class="muted" style="font-style:italic;max-width:160px;white-space:normal;font-size:0.78rem">${a.obsBaja||'—'}</td>
+      <td><div class="actions-cell">
+        <button class="btn btn-sm" style="background:var(--navy);color:white" title="Ver historial completo" onclick="viewBajaHist('${a.id}')">📜</button>
+        <button class="btn btn-sm btn-success" title="Restaurar al listado activo" onclick="restaurarBaja('${a.id}')">↩️ Restaurar</button>
+        <button class="btn btn-sm btn-danger" title="Eliminar definitivamente" onclick="eliminarBajaDefinitivo('${a.id}')">🗑️</button>
+      </div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  updateBajasNavBadge();
+}
+
+function updateBajasNavBadge() {
+  const btn = document.getElementById('navBajas');
+  if (!btn) return;
+  const n = (db.bajas||[]).length;
+  btn.textContent = n > 0 ? `📁 Bajas (${n})` : '📁 Bajas';
+}
+
+function viewBajaHist(id) {
+  const a = (db.bajas||[]).find(x => x.id === id);
+  if (!a) return;
+  // Temporarily show in the standard historial modal
+  document.getElementById('histModalTitle').textContent = 'Historial — ' + a.nombre + ' [BAJA]';
+  document.getElementById('histModalSub').textContent = 'DNI: ' + (a.dni||'—') + ' · Baja: ' + formatDate(a.fechaBaja);
+  const hist = a.historial || [];
+  let html = '<div class="hist-timeline">';
+  html += `<div class="hist-item current" style="border-color:#c9a84c">
+    <div class="hist-tag" style="background:#8b1a1a">Última Designación (Baja)</div>
+    <div class="hist-cargo">${a.cargo||'—'} ${badgeCargo(a.tipo)}</div>
+    <div class="hist-res" style="margin-top:5px;display:flex;gap:16px;flex-wrap:wrap">
+      ${a.nivel   ? `<span>📊 <strong>Nivel – Grado:</strong> ${a.nivel}</span>` : ''}
+      ${a.funcion ? `<span>🔑 <strong>Función Ejecutiva:</strong> ${a.funcion}</span>` : ''}
+    </div>
+    <div class="hist-res" style="margin-top:4px">Res. Inicio: ${a.res_inicio||'—'} · Res. Prórroga: ${a.res_prorroga||'—'}</div>
+    <div class="hist-periodo">📅 ${formatDate(a.fecha_inicio)} → ${formatDate(a.fecha_fin)}</div>
+    ${a.observaciones ? `<div class="hist-res" style="margin-top:6px;font-style:italic">💬 ${a.observaciones}</div>` : ''}
+  </div>`;
+  if (hist.length > 0) {
+    [...hist].reverse().forEach(h => {
+      html += `<div class="hist-item">
+        <div class="hist-tag">Anterior</div>
+        <div class="hist-cargo">${h.cargo||'—'} ${badgeCargo(h.tipo)}</div>
+        <div class="hist-res" style="margin-top:5px;display:flex;gap:16px;flex-wrap:wrap">
+          ${h.nivel   ? `<span>📊 <strong>Nivel – Grado:</strong> ${h.nivel}</span>` : ''}
+          ${h.funcion ? `<span>🔑 <strong>Función Ejecutiva:</strong> ${h.funcion}</span>` : ''}
+        </div>
+        <div class="hist-res">Res. Inicio: ${h.res_inicio||'—'} · Res. Prórroga: ${h.res_prorroga||'—'}</div>
+        <div class="hist-periodo">📅 ${formatDate(h.fecha_inicio)} → ${formatDate(h.fecha_fin)}</div>
+        ${h.nota ? `<div class="hist-res" style="margin-top:4px;font-style:italic">💬 ${h.nota}</div>` : ''}
+      </div>`;
+    });
+  } else {
+    html += `<div class="hist-item" style="text-align:center;color:var(--text-muted);font-size:0.85rem">Sin designaciones anteriores registradas</div>`;
+  }
+  html += '</div>';
+  document.getElementById('histModalBody').innerHTML = html;
+  document.getElementById('histModal').classList.add('open');
+}
+
+function restaurarBaja(id) {
+  const a = (db.bajas||[]).find(x => x.id === id);
+  if (!a) return;
+  showConfirm({
+    icon: '↩️',
+    title: 'Restaurar a ' + a.nombre,
+    msg: 'Volverá al <strong>Listado activo</strong> con todo su historial intacto.',
+    okLabel: 'Restaurar',
+    okStyle: 'primary',
+    callback: () => {
+      const { fechaBaja, motivoBaja, ...resto } = a;
+      db.autoridades.push(resto);
+      db.bajas = db.bajas.filter(x => x.id !== id);
+      saveLocal(); renderAll(); renderBajas();
+      toast('↩️ ' + a.nombre + ' restaurado al listado activo.');
+    }
+  });
+}
+
+function eliminarBajaDefinitivo(id) {
+  const a = (db.bajas||[]).find(x => x.id === id);
+  if (!a) return;
+  showConfirm({
+    icon: '⚠️',
+    title: 'Eliminación permanente',
+    msg: 'Vas a eliminar definitivamente el registro de <strong>' + a.nombre + '</strong>.<br>Esta acción <strong>no se puede deshacer</strong>.',
+    okLabel: 'Eliminar para siempre',
+    okStyle: 'danger',
+    callback: () => {
+      db.bajas = db.bajas.filter(x => x.id !== id);
+      saveLocal(); renderBajas();
+      toast('🗑️ Registro eliminado definitivamente.');
+    }
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+// Pre-load Excel data if localStorage is empty
+const _existing = localStorage.getItem('autoridadesDB');
+if (!_existing) {
+  const _imported = {"autoridades": [{"id": "imp00064", "nombre": "MARTIN DOMINGUEZ, Graciela Alejandra", "dni": "16781247", "cargo": "Dirección General de Asuntos Militares para la Defensa", "tipo": "Director Nacional", "nivel": "A - 13", "funcion": "Nivel I", "res_inicio": "Decreto N° 1299/2009 (25/09/2009)", "res_prorroga": "RESOL-2025-558-APN-MD (18/06/2025)", "fecha_inicio": "2025-06-06", "fecha_fin": "2026-03-03", "excepcion": false, "titulacion": "Licenciada", "observaciones": "Ex Dirección General de Asuntos Militares", "historial": []}, {"id": "imp00165", "nombre": "MORENA VAZQUEZ, Elizabeth Nancy Soledad", "dni": "35351309", "cargo": "Coordinadora de Asuntos y Eventos Bilaterales y Multilaterales", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2025-581-APN-MD (30/6/2025)", "res_prorroga": "", "fecha_inicio": "2025-07-01", "fecha_fin": "2026-03-25", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp00266", "nombre": "LUQUE, Néstor Alcides", "dni": "32022964", "cargo": "Director General de Presupuesto", "tipo": "Director General", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "DA-2024-22-APN-JGM (31/01/2024)", "res_prorroga": "RESOL-2025-659-APN-MD (04/08/2025)", "fecha_inicio": "2025-07-05", "fecha_fin": "2026-03-31", "excepcion": false, "titulacion": "", "observaciones": "", "historial": []}, {"id": "imp00367", "nombre": "GÓMEZ, Jorge Alberto Miguel", "dni": "30025689", "cargo": "Director Nacional de Planeamiento Operativo para la Defensa", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "DA-2024-36-APN-JGM (06/02/2024)", "res_prorroga": "RESOL-2025-659-APN-MD (04/08/2025)", "fecha_inicio": "2025-07-12", "fecha_fin": "2026-04-08", "excepcion": false, "titulacion": "", "observaciones": "", "historial": []}, {"id": "imp00468", "nombre": "LLOVERAS, Fernando Roberto", "dni": "11813415", "cargo": "Presidente CITEDEF", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "DA-2024-163-APN-JGM (25/03/2024)", "res_prorroga": "RESOL-2025-659-APN-MD (04/08/2025)", "fecha_inicio": "2025-07-16", "fecha_fin": "2026-04-10", "excepcion": false, "titulacion": "", "observaciones": "Opción Retiro", "historial": []}, {"id": "imp00569", "nombre": "PÉREZ PONISIO, Felipe José", "dni": "33469382", "cargo": "Director de Supervisión Logística Operativa", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "RESOL-2024-1418-APN-MD (13/12/2024)", "res_prorroga": "RESOL-2025-687-APN-MD (11/08/2025)", "fecha_inicio": "2025-07-30", "fecha_fin": "2026-04-24", "excepcion": false, "titulacion": "", "observaciones": "EX-2024-129538219- -APN-DAP#MD", "historial": []}, {"id": "imp0066a", "nombre": "HERNÁNDEZ, Juan Agustín", "dni": "34837665", "cargo": "Coordinador de Operaciones Militares Internacionales", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2025-704-APN-MD (19/08/2025)", "res_prorroga": "", "fecha_inicio": "2025-08-01", "fecha_fin": "2026-04-28", "excepcion": false, "titulacion": "-", "observaciones": "", "historial": []}, {"id": "imp0076b", "nombre": "ALSINA, Rosendo Martín", "dni": "28475175", "cargo": "Directora Nacional de Política Internacional para la Defensa", "tipo": "Director", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "RESOL-2025-732-APN-MD (28/08/2025)", "res_prorroga": "", "fecha_inicio": "2025-08-05", "fecha_fin": "2026-04-29", "excepcion": false, "titulacion": "doctora", "observaciones": "", "historial": []}, {"id": "imp0086c", "nombre": "TREGLIA, Martín Miguel Jorge", "dni": "14126028", "cargo": "Coordinador de Veteranos de Guerra de Malvinas", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2025-932-APN-MD (19/11/2025)", "res_prorroga": "", "fecha_inicio": "2025-09-01", "fecha_fin": "2026-05-28", "excepcion": true, "titulacion": "Abogado", "observaciones": "Haber de retiro - Excepción inc. F)", "historial": []}, {"id": "imp0096d", "nombre": "GAUTO, Laura Romina", "dni": "29084480", "cargo": "Directora de Asuntos Judiciales", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "DA-2024-474-APN-JGM (6/06/2024)", "res_prorroga": "RESOL-2025-801-APN-MD (26/09/2025)", "fecha_inicio": "2025-09-23", "fecha_fin": "2026-06-19", "excepcion": true, "titulacion": "Abogada", "observaciones": "", "historial": []}, {"id": "imp0106e", "nombre": "QUIROGA, Facundo", "dni": "35917904", "cargo": "Dirección General de Relaciones Institucionales", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "RESOL-2024-1471-APN-MD (26/12/2024)", "res_prorroga": "RESOL-2025-801-APN-MD (26/09/2025)", "fecha_inicio": "2025-09-26", "fecha_fin": "2026-06-24", "excepcion": true, "titulacion": "Nivel Podimodal en la Modalidad Ciencias Naturales con Énfasis en Salud y Ambiente", "observaciones": "Ex Director Nacional de Articulación de Políticas Municipales para la Prevención y la Asistencia en Emergencias y Ex Director de Logística Operativa en Emergencias- DA-2024-851-APN-JGM", "historial": []}, {"id": "imp0116f", "nombre": "ESSES, Federico Román", "dni": "39656085", "cargo": "Coordinador de Programación Financiera", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2025-2-APN-MD (03/01/2025)", "res_prorroga": "RESOL-2025-827-APN-MD (22/01/2025)", "fecha_inicio": "2025-10-07", "fecha_fin": "2026-07-03", "excepcion": true, "titulacion": "Períto Mercantil", "observaciones": "EX-2024-131984561- -APN-DAP#MD", "historial": []}, {"id": "imp01270", "nombre": "PESCE, Gonzalo Ezequiel", "dni": "31362337", "cargo": "Director de Servicios Generales y Patrimonio", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "DECAD-2022-1305-APN-JGM (28/12/2022)", "res_prorroga": "RESOL-2025-827-APN-MD (22/01/2025)", "fecha_inicio": "2025-10-07", "fecha_fin": "2026-07-03", "excepcion": true, "titulacion": "Bachiller modalidad Arte, Diseño y Comunicación", "observaciones": "", "historial": []}, {"id": "imp01371", "nombre": "GARGIULO, Leandro Gabriel", "dni": "25559372", "cargo": "Director Nacional de Planes y Programas para la Industria y Producción de la Defensa", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "RESOL-2025-74-APN-MD (27/01/2025)", "res_prorroga": "RESOL-2025-827-APN-MD (22/01/2025)", "fecha_inicio": "2025-10-11", "fecha_fin": "2026-07-10", "excepcion": false, "titulacion": "Contador público / Especialista en Administración Financiera en el Sector público", "observaciones": "EX-2025-03039544- -APN-DAP#MD", "historial": []}, {"id": "imp01472", "nombre": "ROSALES, Mauro Daniel", "dni": "24860080", "cargo": "Coordinador de Seguimiento de Exportaciones e Importaciones de Materiales Estratégicos para la Defensa", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2024-1383-APN-MD (04/12/2024)", "res_prorroga": "RESOL-2025-877-APN-MD (31/10/2025)", "fecha_inicio": "2025-10-30", "fecha_fin": "2026-07-29", "excepcion": false, "titulacion": "Contador público", "observaciones": "Ex Director General de Gestión Administrativa para la Ciencia y la Producción y ex Director de Gestión Administrativa para la Ciencia y la Producción", "historial": []}, {"id": "imp01573", "nombre": "Elmo Ignacio BURSA", "dni": "40107108", "cargo": "Director de Control de Empresas y Materiales para la Defensa", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "RESOL-2025-92-APN-MD (31/01/2025)", "res_prorroga": "RESOL-2025-877-APN-MD (31/10/2025)", "fecha_inicio": "2025-10-30", "fecha_fin": "2026-07-29", "excepcion": true, "titulacion": "Abogado", "observaciones": "EX-2025-06099396- -APN-DAP#MD", "historial": []}, {"id": "imp01674", "nombre": "RICHTER, Paula", "dni": "35329605", "cargo": "Directora General de Administración para la Logística", "tipo": "Director", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "DA-2024-285-APN-JGM (08/05/2024)", "res_prorroga": "RESOL-2025-877-APN-MD (31/10/2025)", "fecha_inicio": "2025-11-01", "fecha_fin": "2026-07-31", "excepcion": true, "titulacion": "", "observaciones": "Ex Coordinadora de Evaluación de Ofertas", "historial": []}, {"id": "imp01775", "nombre": "SMILJAN, Juan Luis", "dni": "21644958", "cargo": "Coordinador de Gestión Técnica para la Defensa", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2025-228-APN-MD (14/03/2025)", "res_prorroga": "RESOL-2025-877-APN-MD (31/10/2025)", "fecha_inicio": "2025-11-06", "fecha_fin": "2026-08-05", "excepcion": true, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp01876", "nombre": "VILLARINO, Emilio Alberto", "dni": "17666162", "cargo": "Director Nacional de Formación", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "RESOL-2025-229-APN-MD (14/03/2025)", "res_prorroga": "RESOL-2025-971-APN-MD (04/12/2025)", "fecha_inicio": "2025-11-11", "fecha_fin": "2026-08-12", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp01977", "nombre": "de la VEGA, Juan Pablo", "dni": "18551128", "cargo": "Director Nacional de Planeamiento y Estrategia para la Defensa", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2025-12-11", "fecha_fin": "2026-09-10", "excepcion": false, "titulacion": "Ingeniero", "observaciones": "", "historial": []}, {"id": "imp02078", "nombre": "LATTIÓN, Juan Pablo", "dni": "31651996", "cargo": "Director Nacional de Protección Humanitaria", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "RESOL-2025-364-APN-MD (24/04/2025)", "res_prorroga": "RESOL-2026-52-APN-MD (2/02/2026)", "fecha_inicio": "2025-12-23", "fecha_fin": "2026-09-22", "excepcion": true, "titulacion": "Abogado", "observaciones": "Ex Director de Planeamiento de la Asistencia Militar a la Protección Civil (baja estructura 27/03/2025)", "historial": []}, {"id": "imp02179", "nombre": "ROJAS, Paola Carolina", "dni": "35068454", "cargo": "Coordinadora de Evaluación de Ofertas", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2025-324-APN-MD (11/04/2025)", "res_prorroga": "RESOL-2026-52-APN-MD (2/02/2026)", "fecha_inicio": "2025-12-29", "fecha_fin": "2026-09-24", "excepcion": true, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp0227a", "nombre": "ALEGRIA, Nicolás Marcelo", "dni": "31932924", "cargo": "Director de Gestión y Control Presupuestario Jurisdiccional", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "RESOL-2025-331-APN-MD (11/04/2025)", "res_prorroga": "RESOL-2026-52-APN-MD (2/02/2026)", "fecha_inicio": "2025-12-29", "fecha_fin": "2026-09-24", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp0237b", "nombre": "GALARRAGA, Matías", "dni": "32848841", "cargo": "Director General de Inversiones para la Defensa", "tipo": "Director General", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "RESOL-2025-328-APN-MD (11/04/2025)", "res_prorroga": "RESOL-2026-52-APN-MD (2/02/2026)", "fecha_inicio": "2025-12-29", "fecha_fin": "2026-09-24", "excepcion": true, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp0247c", "nombre": "HUARTE, Jorge Alberto", "dni": "20331102", "cargo": "Director General de Asuntos Jurídicos", "tipo": "Director General", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-01", "fecha_fin": "2026-09-24", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp0257d", "nombre": "SARTINI, Lucas Daniel", "dni": "28661801", "cargo": "Director de Asuntos Legales", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-01", "fecha_fin": "2026-09-24", "excepcion": false, "titulacion": "Ingeniero", "observaciones": "", "historial": []}, {"id": "imp0267e", "nombre": "DI BATTISTA, Carlos Tomás", "dni": "30001037", "cargo": "Director General de Administración", "tipo": "Director General", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-01", "fecha_fin": "2026-09-24", "excepcion": true, "titulacion": "Ingeniero", "observaciones": "", "historial": []}, {"id": "imp0277f", "nombre": "SCARVAGLIERI, Nicolás", "dni": "34998521", "cargo": "Director de Asuntos Judiciales", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-01", "fecha_fin": "2026-09-24", "excepcion": false, "titulacion": "", "observaciones": "", "historial": []}, {"id": "imp02880", "nombre": "SALINAS, Ezequiel Mario", "dni": "30295792", "cargo": "Coordinador de Protocolo y Ceremonial", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-01", "fecha_fin": "2026-09-28", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp02981", "nombre": "PAGONE, Constanza Rocío Natividad", "dni": "33204633", "cargo": "Coordinadora de Gestión Cultural", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-01", "fecha_fin": "2026-09-28", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp03082", "nombre": "PALMIERI, Marcelo José", "dni": "31519977", "cargo": "Coordinador del Personal Civil y Personal Docente Civil de las Fuerzas Armadas", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "DECAD-2020-544-APN-JGM (18/04/2020)", "res_prorroga": "RESOL-2026-56-APN-MD (3/2/2026)", "fecha_inicio": "2026-01-09", "fecha_fin": "2026-10-05", "excepcion": true, "titulacion": "Técnico", "observaciones": "", "historial": []}, {"id": "imp03183", "nombre": "TABORDA, Ricardo Alberto", "dni": "28481952", "cargo": "Director de Administración Financiera", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-19", "fecha_fin": "2026-10-14", "excepcion": false, "titulacion": "Ingeniero", "observaciones": "", "historial": []}, {"id": "imp03284", "nombre": "PÉREZ, Tamara Elisa", "dni": "27711398", "cargo": "Coordinadora de Gestión Técnica para la Defensa", "tipo": "Coordinador", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-19", "fecha_fin": "2026-10-14", "excepcion": false, "titulacion": "Ingeniero", "observaciones": "", "historial": []}, {"id": "imp03385", "nombre": "ZERDA, Cristian Marcelo", "dni": "40792118", "cargo": "Director de Transparencia Institucional", "tipo": "Director", "nivel": "A - 0", "funcion": "Nivel II", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-02-01", "fecha_fin": "2026-10-28", "excepcion": true, "titulacion": "Abogado", "observaciones": "Ex Coordinador de Gestión Cultural y ex Director General de Gestión y Seguimiento Ministerial (fecha baja 1° febrero 2026)", "historial": []}, {"id": "imp03486", "nombre": "DÍAZ, Diego Martín", "dni": "20215169", "cargo": "Coordinador de Prospectiva Tecnológica y Análisis de Recursos", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "DA-2024-920-APN-JGM (4/10/2024)", "res_prorroga": "RESOL-2026-55-APN-MD (3/02/2026)", "fecha_inicio": "2026-01-31", "fecha_fin": "2026-10-28", "excepcion": true, "titulacion": "", "observaciones": "Ex Coordinador de Planeamiento y Análisis de Recursos", "historial": []}, {"id": "imp03587", "nombre": "D'AMICO, Juan José Bernardo", "dni": "26123638", "cargo": "Director General de Gestión y Seguimiento Ministerial", "tipo": "Director General", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-02-01", "fecha_fin": "2026-10-28", "excepcion": true, "titulacion": "Ingeniero", "observaciones": "", "historial": []}, {"id": "imp03688", "nombre": "OYHAMBURU, Darío Alfredo", "dni": "20420831", "cargo": "Director de Gestión de Adquisiciones", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-02-01", "fecha_fin": "2026-10-28", "excepcion": true, "titulacion": "Ingeniero", "observaciones": "", "historial": []}, {"id": "imp03789", "nombre": "AYALA ESCOBAR, Stella Maris", "dni": "26410540", "cargo": "Coordinadora de Informes, Desempeño y Estados Contables", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "DA-2024-900-APN-JGM (24/9/2024)", "res_prorroga": "RESOL-2026-137-APN-MD (11/03/2026)", "fecha_inicio": "2026-02-14", "fecha_fin": "2026-11-11", "excepcion": true, "titulacion": "Licenciada", "observaciones": "", "historial": []}, {"id": "imp0388a", "nombre": "ARBOL, Daniel Alejandro", "dni": "26148894", "cargo": "Coordinador de Planificación para la Defensa", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "DA-2024-980-APN-JGM (18/10/2024)", "res_prorroga": "RESOL-2026-137-APN-MD (11/03/2026)", "fecha_inicio": "2026-02-25", "fecha_fin": "2026-11-18", "excepcion": true, "titulacion": "0", "observaciones": "", "historial": []}, {"id": "imp0398b", "nombre": "FAILA, Walter Matías", "dni": "31729006", "cargo": "Director de Coordinación de Ciberdefensa", "tipo": "Director", "nivel": "A - 0", "funcion": "Nivel II", "res_inicio": "RESOL-2025-533-APN-MD (10/06/2025)", "res_prorroga": "RESOL-2026-137-APN-MD (11/03/2026)", "fecha_inicio": "2026-02-26", "fecha_fin": "2026-11-19", "excepcion": true, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp0408c", "nombre": "PORTALUPPI, Christian Carlos Alejandro", "dni": "34093835", "cargo": "Director General de Relaciones Institucionales", "tipo": "Director General", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-03-01", "fecha_fin": "2026-11-24", "excepcion": false, "titulacion": "Ingeniero", "observaciones": "", "historial": []}, {"id": "imp0418d", "nombre": "ZAVALLA, Facundo Francisco Alberto", "dni": "29846315", "cargo": "Director de Política, Capacitacion y Desarrollo de Carrera", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "DECAD-2018-1682-APN-JGM (10/10/2018)", "res_prorroga": "RESOL-2026-149-APN-MD (12/03/2026)", "fecha_inicio": "2026-03-04", "fecha_fin": "2026-11-26", "excepcion": true, "titulacion": "Abogado", "observaciones": "Ex Director de Política de Recursos Humanos", "historial": []}, {"id": "imp0428e", "nombre": "AURELIO, Analía Garbriela", "dni": "31898718", "cargo": "Directora de Administración de Personal", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "DA-2018-1496-APN-JGM (15/08/2018)", "res_prorroga": "RESOL-2026-149-APN-MD (12/03/2026)", "fecha_inicio": "2026-03-04", "fecha_fin": "2026-11-26", "excepcion": true, "titulacion": "Licenciada", "observaciones": "", "historial": []}, {"id": "imp0438f", "nombre": "ALLEN, Marcela Inés", "dni": "14843194", "cargo": "Directora de Gestión Presuestaria y Contable", "tipo": "Director", "nivel": "B - 8", "funcion": "Nivel III", "res_inicio": "Decreto N° 524/2007 (18/05/2007) / DECAD-2016-1326-APN-JGM (15/11/2016)", "res_prorroga": "RESOL-2026-149-APN-MD (12/03/2026)", "fecha_inicio": "2026-03-04", "fecha_fin": "2026-11-26", "excepcion": false, "titulacion": "", "observaciones": "", "historial": []}, {"id": "imp04490", "nombre": "ARANDA, Hernán Javier", "dni": "20618653", "cargo": "Coordinador de Asesoramiento Legal en Contrataciones", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "DA-2018-1608-APN-JGM (11/09/2018)", "res_prorroga": "RESOL-2026-149-APN-MD (12/03/2026)", "fecha_inicio": "2026-03-05", "fecha_fin": "2026-11-27", "excepcion": true, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp04591", "nombre": "CALABRASA, Mario Rubén", "dni": "16737274", "cargo": "Auditor Adjunto Operacional", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel II", "res_inicio": "RESOL-2024-739-APN-MD (19/04/2024)", "res_prorroga": "", "fecha_inicio": "2024-05-17", "fecha_fin": "2027-05-17", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp04692", "nombre": "SILEO, Ines Daniela", "dni": "33442139", "cargo": "Coordinadora de Liquidación de Haberes", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2018-1000-APN-MD (30/08/2018)", "res_prorroga": "RESOL-2024-1434-APN-MD (18/12/2024)", "fecha_inicio": "2024-08-01", "fecha_fin": "2027-07-31", "excepcion": false, "titulacion": "", "observaciones": "RESOL-2022-840-APN-MD", "historial": []}, {"id": "imp04793", "nombre": "CABALLERO, Rosana Vanesa", "dni": "28100333", "cargo": "Coordinadora de Formulación y Evaluación Presupuestaria", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2024-1015-APN-MD (26/09/2024)", "res_prorroga": "", "fecha_inicio": "2024-08-13", "fecha_fin": "2027-08-13", "excepcion": false, "titulacion": "", "observaciones": "Ex Coordinadora de Presupuesto de las Fuerzas Armadas", "historial": []}, {"id": "imp04894", "nombre": "RODRIGUEZ, Alejandra Mónica", "dni": "22750927", "cargo": "Coordinadora de Programación de la Ejecución Presupuestaria", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "RESOL-2024-967-APN-MD (17/09/2024)", "res_prorroga": "", "fecha_inicio": "2024-08-13", "fecha_fin": "2027-08-13", "excepcion": false, "titulacion": "", "observaciones": "Ex Coordinadora de Presupuesto de la Jurisdicción", "historial": []}, {"id": "imp04995", "nombre": "CALABRESE, Norma Patricia", "dni": "17352062", "cargo": "Coordinadora de Tesorería", "tipo": "Coordinador", "nivel": "B - 7", "funcion": "Nivel IV", "res_inicio": "RESOL-2024-1119-APN-MD (21/10/2024)", "res_prorroga": "", "fecha_inicio": "2024-08-14", "fecha_fin": "2027-08-14", "excepcion": false, "titulacion": "", "observaciones": "", "historial": []}, {"id": "imp05096", "nombre": "GARCIA TISCORNIA, Juan Pablo", "dni": "26769251", "cargo": "Director Nacional de Gestión de la Cooperación Internacional para la Defensa", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2024-12-11", "fecha_fin": "2027-12-11", "excepcion": false, "titulacion": "Abogado", "observaciones": "Ex Director de Agregadurías y Comisiones al Exterior y ex Coordinador de Operaciones Militares Internacionales (RESOL-2024-984-APN-MD)", "historial": []}, {"id": "imp05197", "nombre": "SANCHEZ, Fabián Horacio", "dni": "16037187", "cargo": "Director General de Recursos Humanos", "tipo": "Director General", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "DECAD-2020-108-APN-JGM (13/02/2020) / RESOL-2025-267-APN-MD (20/03/2025)", "res_prorroga": "", "fecha_inicio": "2025-02-14", "fecha_fin": "2028-02-13", "excepcion": false, "titulacion": "", "observaciones": "Última prórroga Designación Transitoria RESOL-2024-623-APN-MD (18/06/2024)", "historial": []}, {"id": "imp05298", "nombre": "MACERA, Diego Ramiro", "dni": "41768936", "cargo": "Director de Gestión Administrativa para la Ciencia y la Producción", "tipo": "Director", "nivel": "A - 6", "funcion": "Nivel II", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2025-05-01", "fecha_fin": "2028-04-30", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp05399", "nombre": "CHAZARRETA, Rafael Antonio", "dni": "25818999", "cargo": "Director de Gestión Documental", "tipo": "Director", "nivel": "A - 0", "funcion": "Nivel II", "res_inicio": "RESOL-2025-442-APN-MD (16/05/2025)", "res_prorroga": "", "fecha_inicio": "2025-05-01", "fecha_fin": "2028-04-30", "excepcion": false, "titulacion": "Abogado", "observaciones": "Ex Director de Asuntos Legales - Asignación de funciones limitada", "historial": []}, {"id": "imp0549a", "nombre": "ALVAREZ TAGLIABUE, Cynthia Verónica", "dni": "24313706", "cargo": "Directora de Sumarios", "tipo": "Director", "nivel": "A - 0", "funcion": "Nivel II", "res_inicio": "RESOL-2022-1278-APN-MD (04/10/2022) / RESOL-2023-417-APN-MD (17/04/2023) / RESOL-2025-729-APN-MD (26/08/2025)", "res_prorroga": "", "fecha_inicio": "2025-08-16", "fecha_fin": "2028-08-15", "excepcion": false, "titulacion": "Abogada", "observaciones": "", "historial": []}, {"id": "imp0559b", "nombre": "ICAZATTI, Martín", "dni": "25940113", "cargo": "Director de Gestión de Adquisiciones", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "RESOL-2025-876-APN-MD (31/10/2025)", "res_prorroga": "", "fecha_inicio": "2025-11-01", "fecha_fin": "2028-10-31", "excepcion": false, "titulacion": "Abogado", "observaciones": "", "historial": []}, {"id": "imp0569c", "nombre": "DI LERNIA, Alina Silvia", "dni": "18282568", "cargo": "Directora de Informática", "tipo": "Director", "nivel": "A - 0", "funcion": "Nivel II", "res_inicio": "Decreto Nº 1173/11 (10/08/2011)", "res_prorroga": "RESOL-2026-30-APN-MD (26/01/2026)", "fecha_inicio": "2025-12-01", "fecha_fin": "2028-11-30", "excepcion": false, "titulacion": "Licenciada", "observaciones": "", "historial": []}, {"id": "imp0579d", "nombre": "ALEGRÍA, Daniela Érica", "dni": "31281636", "cargo": "Coordinadora de Articulación de Ciencia y Tecnología para la Defensa", "tipo": "Coordinador", "nivel": "B - 0", "funcion": "Nivel IV", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-01", "fecha_fin": "2028-12-31", "excepcion": false, "titulacion": "", "observaciones": "", "historial": []}, {"id": "imp0589e", "nombre": "SOLIS, María Victoria", "dni": "31606938", "cargo": "Directora de Contrataciones y Compras", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-01-19", "fecha_fin": "2029-01-18", "excepcion": false, "titulacion": "", "observaciones": "", "historial": []}, {"id": "imp0599f", "nombre": "SVENDSEN, Ramiro", "dni": "26462311", "cargo": "Director de Control de Empresas y Materiales para la Defensa", "tipo": "Director", "nivel": "B - 0", "funcion": "Nivel III", "res_inicio": "", "res_prorroga": "", "fecha_inicio": "2026-02-18", "fecha_fin": "2029-02-17", "excepcion": false, "titulacion": "Ingeniero", "observaciones": "Ex Director de Política Industrial y Producción para la Defensa (RESOL-2026-131-APN-MD) - hasta el 17/02/2026 inclusive", "historial": []}, {"id": "imp060a0", "nombre": "BALZOLA, Carlos Agustín", "dni": "26178626", "cargo": "Dirección General de Funcionamiento y Mantenimiento de la Flota Aérea Presidencial", "tipo": "Director Nacional", "nivel": "A - 0", "funcion": "Nivel I", "res_inicio": "RESOL-2025-805-APN-MD (30/09/2025)", "res_prorroga": "", "fecha_inicio": "2025-08-20", "fecha_fin": "A cargo", "excepcion": false, "titulacion": "Abogado", "observaciones": "Asignación a Cargo", "historial": []}], "sheetUrl": null};
+  db = _imported;
+  saveLocal();
+}
+loadLocal();
+renderAll();
+populateQuerySelects();
+// Auto-reconnect to Google Sheets if URL was saved
+if (db.sheetUrl) {
+  setupSyncPanel();
+  syncFromSheet();
+  // Poll for changes every 60 seconds
+  setInterval(syncFromSheet, 60000);
+}
+</script>
+</body>
+</html>
